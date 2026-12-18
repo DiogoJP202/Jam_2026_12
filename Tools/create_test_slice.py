@@ -174,7 +174,7 @@ def interactive(cls, label, slice_tag, center, size, yaw, material, **values):
 
 
 def door(material):
-    """Entrada do quarto. Vai para a proxima epoca desbloqueada."""
+    """Entrada do quarto. O jogador escolhe entre as epocas que ja conhece."""
     interactive(unreal.TimeDoor, "Porta_Entrada", "Slice.Door", (-275, -230, 105), (20, 100, 210), 0, material)
 
 

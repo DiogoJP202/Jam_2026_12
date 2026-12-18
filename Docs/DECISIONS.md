@@ -14,4 +14,8 @@ Decisões de game design pendentes ficam em [GAME_DESIGN.md](GAME_DESIGN.md).
 | 8 | Ray Tracing desligado | Desnecessário para o visual PSX; mudar depois recompilaria os shaders | Manter ligado |
 | 9 | Lumen mantido por enquanto | Boa luz sem bake. Reavaliar se a build ficar lenta em PC mais fraco | Desligar sem medir |
 | 10 | Só o Diogo edita o projeto; a equipe envia arquivos a ele | Escolha do Diogo. Evita conflito em arquivos binários e dispensa a equipe de instalar a Unreal | Diversion: o plano da conta não permitia commits |
-| 11 | Pulo desligado | O jogo é de exploração em um quarto; evita sair do cenário | Manter; é só uma opção |
+| 11 | Pulo desligado | O jogo é de exploração em um quarto; evita sair do cenário. Confirmado pelo Luiz | Manter; é só uma opção |
+| 12 | Git só local, sem remoto | Ponto de restauração a cada versão, sem publicar nada. A cópia externa é manual ([TESTING.md](TESTING.md)) | GitHub: exige autorização do Diogo |
+| 13 | Uma época altera outra por fatos, com o componente `Fact Visibility` | Qualquer ator reage sem código novo, e o progresso já é global | Lógica específica em cada puzzle |
+| 14 | O objeto pede a tela (`OpenScreen`) e o controller a abre | Porta e cofre não conhecem a UI, e a tela pode ser trocada | Cada objeto criar o próprio widget |
+| 15 | Conteúdo de teste criado por script Python | Repetível e revisável em texto | Montar à mão no editor |

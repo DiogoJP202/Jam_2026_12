@@ -59,9 +59,26 @@ O progresso é um só para as três épocas. Há dois jeitos de usar isso:
 - **Algo aparece ou some:** selecione qualquer ator do mapa, clique em **Add > Fact Visibility** e preencha `Visible When`. `Required Facts` faz aparecer; `Blocked Facts` faz sumir. Serve para móveis, luzes, itens e efeitos.
 
 Exemplo no protótipo: o documento com a senha só existe na Recuperação depois que o painel é ligado no Cyberpunk.
+
 ## Cofre
 
 **Safe Interactable**: igual a um puzzle, com tampa e senha. Cumpridas as condições, ele abre o teclado numérico; a senha fica em `Code`, só com dígitos, e vazia dispensa o teclado. Ao trocar a senha, altere os **três** cofres, um em cada sublevel. `Open Rotation` é a rotação da tampa aberta, em torno do componente `Hinge`. `Completes Game` mostra a tela final.
+
+## Trocar o conteúdo de teste
+
+Quando os puzzles do Luiz chegarem, monte os novos e depois remova:
+
+| O quê | Onde |
+|---|---|
+| `Teste_Nota`, `Teste_Painel` | `L_Cyberpunk` |
+| `Teste_Fusivel` | `L_Devastation` |
+| `Teste_Codigo` | `L_Recovery` |
+| `DA_Doc_TesteNota`, `DA_Doc_TesteCodigo`, `DA_Item_TesteFusivel` | `Content/Jam/Data` |
+| Tags `*.Teste.*` | `Config/DefaultGameplayTags.ini` |
+
+- `Teste_Cofre` e `Porta_Entrada` **ficam**. Troque nos três cofres a `Condition` (hoje `Puzzle.Teste.Painel`), o `Code` (hoje 4071) e a `Fail Message`.
+- A nota e o fusível de teste liberam épocas. Algum objeto novo precisa conceder `Period.Devastation` e `Period.Recovery`.
+- No teste automático, coloque Actor Tags `Slice.*` nos objetos novos. Em `JamSmokeTest.cpp`, atualize a lista `Steps`, as teclas da senha em `AnswerScreen` e as conferências que citam `Puzzle.Teste.Painel`.
 
 ## Regras para a arte
 

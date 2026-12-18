@@ -31,4 +31,5 @@ No editor, a vista de cima (Top) fica na mesma orientação: **+X** aponta para 
 ## Observações
 
 - A abertura do banheiro fica na parede esquerda, conforme a seta do desenho.
-- A nota, o fusível e o painel são objetos de teste; a posição deles não faz parte da planta.
+- O cofre fica no mesmo lugar nas três épocas.
+- As notas, o fusível e o painel são objetos de teste; a posição deles não faz parte da planta.

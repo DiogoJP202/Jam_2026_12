@@ -4,7 +4,7 @@ Os comandos rodam no PowerShell, na pasta do projeto, com o **Unreal Editor fech
 
 ## 1. Regras dos sistemas (cerca de 15 s)
 
-Cobre inventário, progresso, documentos, puzzle e bloqueio de épocas. Os testes estão em `Source/Jam_Hubbers/Testing/JamTests.cpp`. Com o editor aberto: Tools > Session Frontend > Automation, filtro `Jam`.
+São sete: inventário, progresso, documentos, puzzle, épocas, cofre com senha e visibilidade por fato. Os testes estão em `Source/Jam_Hubbers/Testing/JamTests.cpp`. Com o editor aberto: Tools > Session Frontend > Automation, filtro `Jam`.
 
 ```powershell
 & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\Jam_Hubbers.uproject" /Engine/Maps/Entry -ExecCmds="Automation RunTests Jam.;Quit" -unattended -nullrhi -abslog="$PWD\Saved\Logs\JamTests.log"
@@ -22,16 +22,21 @@ O jogo se joga sozinho: passa pelo menu, pela abertura e pela pausa, confere Tab
 & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\Jam_Hubbers.uproject" -game -JamSmoke -windowed -ResX=1280 -ResY=720 -abslog="$PWD\Saved\Logs\JamSmoke.log"
 ```
 
+Se ele terminar sem nenhuma linha `RESULT`, rode de novo antes de procurar defeito: mexer no mouse ou no teclado interrompe o teste.
+
+Para testar a build, abra o `Jam_Hubbers.exe` com `-JamSmoke -windowed -ResX=1280 -ResY=720`.
+
 Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles definitivos entrarem, atualize a lista `Steps` em `JamSmokeTest.cpp`.
 
 ## 3. Gerar a build
 
 ```powershell
-.\Tools\build.ps1 -Version 0.1.0
+.\Tools\build.ps1 -Version 0.5.0
 ```
 
 - Sai em `Builds\JamHubbers_v<versão>_<data>_dev`, com um `.zip` ao lado.
 - A final usa `-Shipping`: sem log, sem console e sem `-JamSmoke`. Teste antes a versão Development do mesmo conteúdo.
+- Antes, coloque o mesmo número em `ProjectVersion`, no `Config/DefaultGame.ini`.
 - Versões: `0.x` para playtest, `1.0.0` para a entrega.
 - Se falhar, abra o `.log` ao lado da pasta e procure por `Error:`.
 
@@ -67,4 +72,4 @@ Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles def
 
 ## 6. Cópia de segurança
 
-O projeto está só neste PC, que é compartilhado. A cada versão, com o editor fechado, copie para o Google Drive ou um pen drive: `Binaries`, `Config`, `Content`, `Docs`, `Source`, `Tools` e `Jam_Hubbers.uproject`. Não copie `Builds`, `Intermediate`, `Saved` nem `DerivedDataCache`: são grandes e podem ser gerados de novo.
+O projeto está só neste PC, que é compartilhado. A cada versão, com o editor fechado, copie para o Google Drive ou um pen drive: `Binaries`, `Config`, `Content`, `Docs`, `Source`, `Tools`, `Jam_Hubbers.uproject`, `AGENTS.md`, `CLAUDE.md` e `.mcp.json`. Inclua a pasta oculta `.git`: sem ela, o histórico de versões se perde. Não copie `Builds`, `Intermediate`, `Saved` nem `DerivedDataCache`: são grandes e podem ser gerados de novo.

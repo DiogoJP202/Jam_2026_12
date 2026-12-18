@@ -35,6 +35,16 @@ Responsável: Luiz. Este documento separa o que está confirmado do que é provi
 | 8 | Mudar algo numa época altera outra? | Sim | Pronto: componente `Fact Visibility` |
 | 10 | Pular faz parte do jogo? | Não | Já estava desligado |
 
+## Como está o protótipo
+
+Serve só para testar os sistemas; nada disto é design definido.
+
+1. **Cyberpunk:** ler a nota no criado-mudo libera a Devastação. Cofre e painel recusam.
+2. **Devastação:** pegar o fusível na mesa libera a Recuperação.
+3. **Cyberpunk:** usar o fusível no painel. Ele ganha o X.
+4. **Recuperação:** aparece no criado-mudo um documento com a senha.
+5. Digitar a senha no cofre, em qualquer época, termina o jogo.
+
 ## Texto de abertura (Luiz)
 
 Aparece depois de **Começar**, um trecho por pausa. Fica em Project Settings > Game > Jam > `Intro Lines`.
@@ -56,5 +66,7 @@ Aparece depois de **Começar**, um trecho por pausa. Fica em Project Settings > 
 | 9 | O que causou o colapso? | Indefinido | Só texto |
 | 11 | Qual é o ano de cada época? E 2080 é qual delas? | A porta mostra "Cyberpunk", "Devastação" e "Recuperação" | Só texto, em `Period Names` |
 | 12 | Qual é a senha do cofre e onde ela é descoberta? | 4071, em um documento de teste na Recuperação | Só configuração |
+
+Dúvida de texto: em "todo tempo do mundo", o uso mais comum é "todo **o** tempo do mundo". Está como o Luiz enviou, até ele confirmar.
 
 Para cada puzzle, o Luiz precisa informar: objeto e época, item exigido, pista exigida, o que ele libera e os textos de sucesso e falha.

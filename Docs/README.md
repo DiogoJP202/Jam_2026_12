@@ -5,6 +5,8 @@ Jogo curto (3 a 5 min) de investigação e puzzles em primeira pessoa, 3D com vi
 Game Jam Hub São Paulo Games. Tema: **Futuro alternativo, o amanhã reimaginado por vocês**.
 Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 
+**Situação (v0.4.0, 18/12):** jogável do início ao fim com blocos no lugar da arte e um puzzle de teste. Faltam os puzzles definitivos, a arte, o áudio e o visual PSX. Detalhes em [TASKS.md](TASKS.md).
+
 ## Onde está cada assunto
 
 | Quero saber... | Documento |
@@ -18,6 +20,7 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 | O que fazer agora | [TASKS.md](TASKS.md) |
 | Como testar, gerar e entregar builds | [TESTING.md](TESTING.md) |
 | O que mudou em cada versão | [CHANGELOG.md](CHANGELOG.md) |
+| Regras e comandos para o agente de IA (Codex) | [AGENTS.md](../AGENTS.md) |
 
 ## Abrir o projeto
 
@@ -29,11 +32,13 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 | Tecla | Ação |
 |---|---|
 | WASD, mouse | Andar, olhar |
-| E | Interagir, fechar documento, jogar de novo no final |
+| E | Interagir, avançar a abertura, fechar documento, jogar de novo no final |
 | Scroll | Trocar item (ou documento, no diário) |
 | Tab ou J | Abrir e fechar o diário |
 | Ctrl ou C | Agachar |
-| Esc ou P | Pausar, voltar (no editor, use P: o Esc encerra o Play) |
+| Esc ou P | Pausar, voltar, pular a abertura (no editor, use P: o Esc encerra o Play) |
+| Mouse, ou setas e Enter | Escolher nos menus, na porta e no teclado do cofre |
+| 0 a 9, Backspace | Digitar e apagar a senha do cofre |
 
 ## Equipe
 

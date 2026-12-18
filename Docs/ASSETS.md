@@ -32,7 +32,7 @@ Posições em [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md). Medidas em largura x profundid
 
 | Peça | Tamanho | Observação |
 |---|---|---|
-| Cofre, corpo | 50 x 50 x 50 | Peça principal do jogo |
+| Cofre, corpo | 50 x 50 x 50 | Peça principal do jogo. Aparece nas três épocas |
 | Cofre, tampa | 50 x 5 x 50 | **Arquivo separado**, porque ela gira. Pivô na dobradiça |
 | Porta de entrada | 100 x 20 x 210 | É a porta temporal |
 | Mesa de escritório | 300 x 80 x 76 | O cofre fica em cima |
@@ -63,7 +63,7 @@ Cada peça precisa de uma versão por época ou de uma versão `Comum`. Os itens
 3. Abra o sublevel da época (`L_Cyberpunk`, `L_Devastation` ou `L_Recovery`), selecione o bloco e troque o **Static Mesh**.
 4. **Volte a escala para 1, 1, 1.** Os blocos são cubos esticados, e o modelo novo herdaria a distorção.
 5. Ajuste o Z. O pivô dos blocos é no centro e o do modelo é na base: móvel no chão fica com Z = 0; o cofre, com Z = 76, em cima da mesa.
-6. No cofre, troque também o `Door Mesh`, com escala 1, e posicione o `Hinge` na dobradiça.
+6. No cofre, troque também o `Door Mesh`, com escala 1, e posicione o `Hinge` na dobradiça. Repita nos três sublevels.
 7. Em item coletável, o modelo vai no campo `Mesh` do Data Asset, não no mapa.
 8. Dê Play: confira se o jogador colide com a peça e se a mira ainda mostra o `[E]` no que for interativo.
 

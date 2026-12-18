@@ -12,6 +12,13 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 | 19/12, 14h30 | Build final validada | |
 | 19/12, 15h | **Entrega** | |
 
+## Agora
+
+1. **Luiz:** responder às perguntas em aberto, começando pela 1 (puzzles e ordem).
+2. **Felipe e Thiago:** enviar as primeiras peças, na ordem de [ASSETS.md](ASSETS.md).
+3. **Diogo:** jogar a v0.4.0 e copiar o projeto para fora deste PC.
+4. Enquanto os puzzles não chegam: visual PSX e áudio não dependem deles.
+
 ## P0: base técnica
 
 - [x] Andar, interagir com E, agachar e abrir o diário: validado com teclas simuladas
@@ -25,18 +32,23 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 - [X] Abrir a build em outro PC (Diogo)
 - [X] Copiar o projeto para fora deste PC a cada versão, como descrito em [TESTING.md](TESTING.md) (Diogo)
 
+- [ ] Copiar a v0.4.0 para fora deste PC, com a pasta `.git` (Diogo)
+
 ## P0: conteúdo
 
 - [x] Respostas 2, 4, 5, 6, 7, 8 e 10 e texto de abertura (Luiz)
 - [x] Teclado do cofre, X nos itens, escolha de época, cofre nas três épocas, mudanças entre épocas e abertura: validado
 - [ ] Responder às perguntas 1, 3, 9, 11 e 12 de [GAME_DESIGN.md](GAME_DESIGN.md) (Luiz). **A 1 bloqueia os puzzles**
 - [ ] Conferir na v0.4.0 a abertura, o teclado e a escolha de época com o mouse, e o scroll entre dois documentos (Diogo)
-- [ ] Montar os puzzles definitivos e remover os de teste (Diogo)
+- [ ] Montar os puzzles definitivos e remover os de teste, como em [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md) (Diogo)
+- [ ] Colocar senha definitiva, anos das épocas e nome do jogo (Diogo, com os dados do Luiz)
 - [x] Greybox com a planta da equipe nas três épocas: validado
 - [x] Medidas de [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md) aprovadas
 - [ ] Modelar e enviar as peças ao Diogo, na ordem de [ASSETS.md](ASSETS.md) (Felipe, Thiago)
 - [ ] Importar e montar a arte nas três épocas (Diogo)
 - [ ] Textos dos documentos e do desfecho (Luiz)
+- [ ] Playtest com alguém que nunca viu o jogo
+- [ ] Build final `-Shipping` testada e entregue até 15h (Diogo)
 
 ## P1
 
