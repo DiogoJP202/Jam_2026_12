@@ -16,7 +16,7 @@ Select-String Saved\Logs\JamTests.log -Pattern "Test Completed"
 
 ## 2. Vertical slice automática (cerca de 30 s)
 
-O jogo se joga sozinho: passa pelo menu e pela pausa, confere Tab, Ctrl e W, mira em cada objeto, aperta E, viaja, abre o cofre, reinicia, volta ao menu e sai. Passa se o log tiver `JAMSMOKE RESULT: PASS`. As imagens ficam em `Saved/JamSmoke`. Não mexa no teclado durante o teste.
+O jogo se joga sozinho: passa pelo menu e pela pausa, confere Tab, Ctrl e W, mede a altura da câmera ao agachar e o alcance da interação, mira em cada objeto, aperta E, viaja, abre o cofre, reinicia, volta ao menu e sai. Passa se o log tiver `JAMSMOKE RESULT: PASS`. As imagens ficam em `Saved/JamSmoke`. Não mexa no teclado durante o teste.
 
 ```powershell
 & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\Jam_Hubbers.uproject" -game -JamSmoke -windowed -ResX=1280 -ResY=720 -abslog="$PWD\Saved\Logs\JamSmoke.log"
@@ -37,15 +37,23 @@ Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles def
 
 ## 4. Roteiro manual, fora do editor
 
-- [ ] Abre com dois cliques, sem erro, de preferência em **outro PC**.
+Última rodada: Diogo, v0.3.1, 18/12. Os itens corrigidos na v0.3.2 ficam desmarcados até serem conferidos de novo.
+
+- [x] Abre com dois cliques, sem erro, de preferência em **outro PC**.
 - [ ] Andar, olhar, agachar e colidir parecem corretos. Não dá para sair do quarto.
-- [ ] Cofre, painel e porta bloqueados mostram a mensagem de falha.
-- [ ] Nota, porta, fusível, porta, painel, cofre, tela final.
+  - Obs. v0.3.1: não ficava mais baixo ao agachar, só mais lento. **Corrigido na v0.3.2:** a câmera desce de 165 para 75 cm.
+  - Obs. v0.3.1: colisão grande demais, sem encostar nos objetos. **Corrigido na v0.3.2:** a câmera agora para a 25 cm do objeto (antes, 47 cm).
+- [x] Cofre, painel e porta bloqueados mostram a mensagem de falha.
+- [x] Nota, porta, fusível, porta, painel, cofre, tela final.
+- [ ] Só dá para interagir de perto.
+  - Obs. v0.3.1: interagia de muito longe. **Corrigido na v0.3.2:** alcance de 1,5 m, antes 2,5 m.
 - [ ] Scroll troca entre dois ou mais itens e entre documentos no diário.
-- [ ] Viajar rápido e apertar E várias vezes na porta não trava.
-- [ ] Jogar de novo começa do zero.
-- [ ] Menu e pausa funcionam com o **mouse**. Ao voltar ao jogo, o cursor some e a câmera responde.
+  - Obs.: aguardando haver mais de um item e documento. A troca de itens já é coberta pelo teste de regras.
+- [x] Viajar rápido e apertar E várias vezes na porta não trava.
+- [x] Jogar de novo começa do zero.
+- [x] Menu e pausa funcionam com o **mouse**. Ao voltar ao jogo, o cursor some e a câmera responde.
 - [ ] Alguém que nunca viu o jogo termina sem ajuda. Anote o tempo e onde travou.
+  - Obs.: só mais perto da versão final.
 
 ## 5. Entregar para a equipe
 

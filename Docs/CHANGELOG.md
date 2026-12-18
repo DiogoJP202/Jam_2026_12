@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.2 (18/12/2026)
+
+**Corrigido**, a partir do playtest da 0.3.1
+- Agachar agora abaixa a câmera.
+- O jogador chega mais perto dos objetos: corpo mais fino e câmera centralizada.
+- Interação só de perto: 1,5 m em vez de 2,5 m.
+
 ## 0.3.1 (18/12/2026)
 
 **Alterado**

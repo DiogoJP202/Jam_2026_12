@@ -7,7 +7,7 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 
 | Quando | O quê | Situação |
 |---|---|---|
-| 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.3.1). Falta playtest humano |
+| 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.3.2) |
 | 19/12, 13h30 | Conteúdo congelado | |
 | 19/12, 14h30 | Build final validada | |
 | 19/12, 15h | **Entrega** | |
@@ -20,7 +20,8 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 - [x] Viagem entre as três épocas, com bloqueio e fade: validado
 - [x] Progressão, puzzle configurável, cofre, tela final e reinício: validado
 - [x] Processo de build: validado
-- [ ] Playtest humano da v0.3.1: mouse, scroll, colisão e velocidade (Diogo)
+- [x] Playtest humano da v0.3.1: menu, mouse, viagem, slice e reinício aprovados (Diogo)
+- [ ] Conferir na v0.3.2 o agachar, a colisão e o alcance da interação (Diogo)
 - [ ] Abrir a build em outro PC (Diogo)
 - [ ] Copiar o projeto para fora deste PC a cada versão, como descrito em [TESTING.md](TESTING.md) (Diogo)
 
@@ -40,12 +41,13 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 - [ ] Medir desempenho com a arte real. Hoje: cerca de 90 fps em 1280x720 na RTX A2000, com o quarto quase vazio. Se cair, reduzir ou desligar o Lumen
 - [ ] Visual PSX: resolução baixa, texturas sem filtro, poucas cores
 - [ ] Áudio: ambiente por época, porta, coleta, cofre
-- [x] Menu inicial e pausa com sair do jogo: validado por teclado; falta conferir com mouse
+- [x] Menu inicial e pausa com sair do jogo: validado com teclado e mouse
 - [ ] HUD com a identidade visual do jogo
 - [ ] Material de apresentação, que vale 20 pontos
 
 ## P2
 
+- [ ] Item selecionado aparece na mão do personagem (pedido do Diogo)
 - [ ] Chuva, fogo e fumaça
 - [ ] Animação da porta e do cofre
 - [ ] Corredor entre as épocas

@@ -64,6 +64,16 @@ Formatos, nomes, lista de peças e importação em [ASSETS.md](ASSETS.md).
 - Escala: 1 unidade = 1 cm. Medidas e posições em [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md).
 - Meshes precisam de colisão para bloquear o jogador e a mira.
 
+## Ajustar o jogador
+
+| O quê | Onde | Valor |
+|---|---|---|
+| Alcance da interação | `BP_JamPlayerController > Interaction > Interaction Distance` | 150 cm a partir dos olhos |
+| Quanto a câmera desce ao agachar | `BP_JamPlayerController > Crouch Camera Drop` | 90 cm |
+| Largura do corpo | `BP_JamCharacter > Capsule Radius` | 25 cm (raio) |
+
+Os olhos ficam a 165 cm do chão. Por isso, **para pegar um objeto baixo no chão, o jogador precisa agachar**. Para pegar em pé, coloque-o sobre um móvel.
+
 ## Nome do jogo no menu
 
 Project Settings > Game > Jam > `Game Title`.

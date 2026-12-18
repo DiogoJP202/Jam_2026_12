@@ -30,8 +30,9 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Jam|Interacao")
 	AActor* GetFocusedActor() const { return FocusedActor.Get(); }
 
+	/** Medida a partir dos olhos, que ficam a cerca de 165 cm do chao. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Jam|Interacao", meta = (ClampMin = 0, Units = "cm"))
-	float InteractionDistance = 250.f;
+	float InteractionDistance = 150.f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Interacao", meta = (ClampMin = 0.01, Units = "s"))
 	float TraceInterval = 0.05f;

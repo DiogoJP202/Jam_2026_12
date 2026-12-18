@@ -97,6 +97,7 @@ def make_blueprints(actions, context):
     pawn_class, pawn = blueprint("BP_JamCharacter", EAL.load_blueprint_class(template + "BP_FirstPersonCharacter"))
     configure(pawn, jump_max_count=0)
     configure(pawn.character_movement, max_walk_speed=300.0, max_walk_speed_crouched=150.0)
+    pawn.capsule_component.set_editor_property("capsule_radius", 25.0)
 
     player_class, player = blueprint("BP_JamPlayerController", unreal.JamPlayerController)
     configure(player, mapping_contexts=[

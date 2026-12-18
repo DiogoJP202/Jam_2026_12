@@ -1,5 +1,6 @@
 #include "Player/JamPlayerController.h"
 #include "Blueprint/UserWidget.h"
+#include "Camera/CameraComponent.h"
 #include "Data/DocumentDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
@@ -84,6 +85,36 @@ void AJamPlayerController::OnPossess(APawn* InPawn)
 	if (const ACharacter* MyCharacter = Cast<ACharacter>(InPawn))
 	{
 		MyCharacter->GetCharacterMovement()->GetNavAgentPropertiesRef().bCanCrouch = true;
+	}
+
+	CameraMount = InPawn->FindComponentByClass<UCameraComponent>();
+	if (CameraMount)
+	{
+		USceneComponent* Parent = CameraMount->GetAttachParent();
+		if (Parent && Parent != InPawn->GetRootComponent())
+		{
+			CameraMount = Parent;
+		}
+		CameraMountHeight = CameraMount->GetRelativeLocation().Z;
+		CameraMount->AddWorldOffset(InPawn->GetActorForwardVector() * CameraForwardOffset);
+	}
+}
+
+void AJamPlayerController::PlayerTick(float DeltaTime)
+{
+	Super::PlayerTick(DeltaTime);
+
+	// A camera segue a cabeca da animacao, e o template nao tem animacao de agachar: desce aqui.
+	const ACharacter* MyCharacter = GetCharacter();
+	if (CameraMount && MyCharacter)
+	{
+		const float Target = CameraMountHeight - (MyCharacter->IsCrouched() ? CrouchCameraDrop : 0.f);
+		FVector Location = CameraMount->GetRelativeLocation();
+		if (!FMath::IsNearlyEqual(Location.Z, Target, 0.01))
+		{
+			Location.Z = FMath::FInterpTo(Location.Z, Target, DeltaTime, CrouchCameraSpeed);
+			CameraMount->SetRelativeLocation(Location);
+		}
 	}
 }
 

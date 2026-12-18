@@ -65,6 +65,7 @@ protected:
 	virtual void BeginPlay() override;
 	virtual void SetupInputComponent() override;
 	virtual void OnPossess(APawn* InPawn) override;
+	virtual void PlayerTick(float DeltaTime) override;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|Input")
 	TArray<TObjectPtr<UInputMappingContext>> MappingContexts;
@@ -91,6 +92,17 @@ protected:
 	/** Padrao: JamMenuWidget. */
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
 	TSubclassOf<UJamMenuWidget> MenuClass;
+
+	/** Quanto a camera desce ao agachar. */
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|Camera", meta = (ClampMin = 0, Units = "cm"))
+	float CrouchCameraDrop = 90.f;
+
+	/** Leva a camera ao centro do corpo: no template ela fica atras, e o jogador parecia parar longe das coisas. */
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|Camera", meta = (Units = "cm"))
+	float CameraForwardOffset = 13.5f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|Camera", meta = (ClampMin = 0))
+	float CrouchCameraSpeed = 10.f;
 
 	/** Espera entre abrir o cofre e mostrar a tela final. */
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
@@ -119,6 +131,11 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<UJamMenuWidget> Menu;
+
+	/** O que desce ao agachar: os bracos em primeira pessoa, com a camera presa neles. */
+	UPROPERTY()
+	TObjectPtr<USceneComponent> CameraMount;
+	float CameraMountHeight = 0.f;
 
 	UPROPERTY()
 	TObjectPtr<UDocumentDefinition> ShownDocument;

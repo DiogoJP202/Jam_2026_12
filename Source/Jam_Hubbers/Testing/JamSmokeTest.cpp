@@ -2,6 +2,7 @@
 #include "Engine/GameInstance.h"
 #include "Framework/Application/SlateApplication.h"
 #include "Engine/World.h"
+#include "Components/CapsuleComponent.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
 #include "GenericPlatform/GenericPlatformInputDeviceMapper.h"
@@ -84,6 +85,9 @@ namespace
 	}
 
 	constexpr double StepTimeout = 20.0;
+	/** Perto o bastante para alcancar; longe o bastante para nao alcancar. */
+	constexpr float NearDistance = 80.f;
+	constexpr float FarDistance = 250.f;
 
 	constexpr int32 LastPass = 2;
 
@@ -121,17 +125,17 @@ AJamPlayerController* UJamSmokeTest::GetPlayer() const
 	return CastChecked<AJamPlayerController>(GetOwner());
 }
 
-bool UJamSmokeTest::AimAt(FName ActorTag, bool bTeleport) const
+bool UJamSmokeTest::AimAt(FName ActorTag, float Distance) const
 {
 	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
 	{
 		if (It->ActorHasTag(ActorTag))
 		{
 			const FVector Target = It->GetComponentsBoundingBox().GetCenter();
-			if (bTeleport)
+			if (Distance > 0.f)
 			{
 				APawn* Pawn = GetPlayer()->GetPawn();
-				FVector Position = Target + It->GetActorForwardVector() * 130.f;
+				FVector Position = Target + It->GetActorForwardVector() * Distance;
 				Position.Z = Pawn->GetActorLocation().Z;
 				Pawn->SetActorLocation(Position, false, nullptr, ETeleportType::TeleportPhysics);
 			}
@@ -144,6 +148,19 @@ bool UJamSmokeTest::AimAt(FName ActorTag, bool bTeleport) const
 		}
 	}
 	return false;
+}
+
+FVector UJamSmokeTest::GetEyeOffset() const
+{
+	FVector Eye;
+	FRotator Unused;
+	GetPlayer()->GetPlayerViewPoint(Eye, Unused);
+	return GetPlayer()->GetCharacter()->GetActorTransform().InverseTransformPosition(Eye);
+}
+
+float UJamSmokeTest::GetEyeHeight() const
+{
+	return GetEyeOffset().Z + GetPlayer()->GetCharacter()->GetCapsuleComponent()->GetScaledCapsuleHalfHeight();
 }
 
 void UJamSmokeTest::Advance()
@@ -167,6 +184,17 @@ void UJamSmokeTest::Advance()
 	}
 	if (HeldKey.IsValid())
 	{
+		// Andando, a animacao balanca a camera: ela precisa continuar dentro do corpo, ou atravessaria paredes.
+		const float Margin = Player->GetCharacter()->GetCapsuleComponent()->GetScaledCapsuleRadius() - GetEyeOffset().Size2D();
+		if (HeldKey == EKeys::W)
+		{
+			UE_LOG(LogJam, Display, TEXT("JAMSMOKE camera andando: folga de %.1f cm ate a borda do corpo"), Margin);
+			if (Margin < 15.f)
+			{
+				Fail(TEXT("a camera chega perto demais da borda do corpo"));
+				return;
+			}
+		}
 		ReleaseKey();
 		return;
 	}
@@ -196,13 +224,24 @@ void UJamSmokeTest::Advance()
 		const bool bOk = KeyCheck == 0
 			|| (KeyCheck == 1 && Player->GetScreen() == EJamScreen::Journal)
 			|| (KeyCheck == 2 && Player->GetScreen() == EJamScreen::Gameplay)
-			|| (KeyCheck == 3 && Character->IsCrouched())
-			|| (KeyCheck == 4 && !Character->IsCrouched())
+			|| (KeyCheck == 3 && Character->IsCrouched() && GetEyeHeight() < StandingEyeHeight - 60.f)
+			|| (KeyCheck == 4 && !Character->IsCrouched() && GetEyeHeight() > StandingEyeHeight - 10.f)
 			|| (KeyCheck == 5 && FVector::Dist2D(KeyCheckLocation, Character->GetActorLocation()) > 10.f);
 		if (!bOk)
 		{
 			Fail(FString::Printf(TEXT("a tecla %s nao teve efeito (conferencia %d)"), *GetKeyChecks()[KeyCheck - 1].ToString(), KeyCheck));
 			return;
+		}
+		if (KeyCheck == 0)
+		{
+			StandingEyeHeight = GetEyeHeight();
+		}
+		const FVector Offset = GetEyeOffset();
+		UE_LOG(LogJam, Display, TEXT("JAMSMOKE camera %d: altura %.0f, frente %.1f, lado %.1f, raio do corpo %.0f"), KeyCheck,
+			GetEyeHeight(), Offset.X, Offset.Y, Character->GetCapsuleComponent()->GetScaledCapsuleRadius());
+		if (KeyCheck == 3)
+		{
+			Screenshot(TEXT("Agachado"));
 		}
 		if (KeyCheck < GetKeyChecks().Num())
 		{
@@ -214,6 +253,17 @@ void UJamSmokeTest::Advance()
 			UE_LOG(LogJam, Display, TEXT("JAMSMOKE teclas Tab, Ctrl e W ok"));
 		}
 		++KeyCheck;
+		return;
+	}
+
+	// De longe, o primeiro alvo nao pode entrar em foco.
+	if (ReachCheck < 4)
+	{
+		AimAt(Steps[0].Target, ReachCheck == 0 ? FarDistance : 0.f);
+		if (++ReachCheck == 4 && Player->GetInteraction()->GetFocusedActor())
+		{
+			Fail(TEXT("a interacao alcanca longe demais"));
+		}
 		return;
 	}
 
@@ -238,7 +288,7 @@ void UJamSmokeTest::Advance()
 			PressKey(EKeys::E);
 			return;
 		}
-		if (!AimAt(Current.Target, true))
+		if (!AimAt(Current.Target, NearDistance))
 		{
 			Fail(FString::Printf(TEXT("ator com a tag %s nao encontrado"), Current.Target));
 			return;
@@ -249,7 +299,7 @@ void UJamSmokeTest::Advance()
 	// A camera se desloca com a rotacao: corrige a mira mais duas vezes antes de interagir.
 	if (AimTicks < 3)
 	{
-		AimAt(Current.Target, false);
+		AimAt(Current.Target, 0.f);
 		++AimTicks;
 		return;
 	}
