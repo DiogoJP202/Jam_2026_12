@@ -20,11 +20,19 @@
 #include "Testing/JamSmokeTest.h"
 #include "TimerManager.h"
 #include "UI/JamHUDWidget.h"
+#include "UI/JamMenuWidget.h"
+
+namespace
+{
+	/** Opcao de URL: pula o menu inicial ao recarregar o mapa. */
+	const TCHAR* SkipMenuOption = TEXT("SkipMenu");
+}
 
 AJamPlayerController::AJamPlayerController()
 {
 	Interaction = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction"));
 	HUDClass = UJamHUDWidget::StaticClass();
+	MenuClass = UJamMenuWidget::StaticClass();
 }
 
 void AJamPlayerController::BeginPlay()
@@ -42,8 +50,6 @@ void AJamPlayerController::BeginPlay()
 			Input->AddMappingContext(Context, 0);
 		}
 	}
-	SetInputMode(FInputModeGameOnly());
-	SetShowMouseCursor(false);
 
 	const UGameInstance* Game = GetGameInstance();
 	UTimelineSubsystem* Timeline = Game->GetSubsystem<UTimelineSubsystem>();
@@ -56,8 +62,13 @@ void AJamPlayerController::BeginPlay()
 	{
 		CreateWidget<UUserWidget>(this, HUDClass)->AddToViewport();
 	}
+	if (MenuClass)
+	{
+		Menu = CreateWidget<UJamMenuWidget>(this, MenuClass);
+		Menu->AddToViewport(10);
+	}
 	Timeline->StartInWorld();
-	UpdateInputLock();
+	ShowScreen(Menu && !GetWorld()->URL.HasOption(SkipMenuOption) ? EJamScreen::MainMenu : EJamScreen::Gameplay);
 
 #if !UE_BUILD_SHIPPING
 	if (FParse::Param(FCommandLine::Get(), TEXT("JamSmoke")))
@@ -100,6 +111,10 @@ void AJamPlayerController::SetupInputComponent()
 	{
 		Input->BindAction(CrouchAction, ETriggerEvent::Started, this, &AJamPlayerController::HandleCrouch);
 	}
+	if (PauseAction)
+	{
+		Input->BindAction(PauseAction, ETriggerEvent::Started, this, &AJamPlayerController::HandlePause);
+	}
 }
 
 void AJamPlayerController::HandleInteract()
@@ -112,7 +127,7 @@ void AJamPlayerController::HandleInteract()
 	{
 		RestartRun();
 	}
-	else
+	else if (Screen == EJamScreen::Document || Screen == EJamScreen::Journal)
 	{
 		CloseScreen();
 	}
@@ -143,9 +158,33 @@ void AJamPlayerController::HandleJournal()
 		const TArray<UDocumentDefinition*> Documents = GetGameInstance()->GetSubsystem<UJournalSubsystem>()->GetDocuments();
 		ShowScreen(EJamScreen::Journal, Documents.IsEmpty() ? nullptr : Documents.Last());
 	}
-	else if (Screen != EJamScreen::Completed)
+	else if (Screen == EJamScreen::Document || Screen == EJamScreen::Journal)
 	{
 		CloseScreen();
+	}
+}
+
+void AJamPlayerController::HandlePause()
+{
+	switch (Screen)
+	{
+	case EJamScreen::Gameplay:
+		// Durante a viagem, pausar congelaria a tela preta.
+		if (Menu && !GetGameInstance()->GetSubsystem<UTimelineSubsystem>()->IsTransitioning())
+		{
+			ShowScreen(EJamScreen::Paused);
+		}
+		break;
+	case EJamScreen::Paused:
+	case EJamScreen::Document:
+	case EJamScreen::Journal:
+		CloseScreen();
+		break;
+	case EJamScreen::Completed:
+		ReturnToMainMenu();
+		break;
+	default:
+		break;
 	}
 }
 
@@ -194,8 +233,18 @@ void AJamPlayerController::CloseScreen()
 
 void AJamPlayerController::RestartRun()
 {
+	OpenRun(SkipMenuOption);
+}
+
+void AJamPlayerController::ReturnToMainMenu()
+{
+	OpenRun(FString());
+}
+
+void AJamPlayerController::OpenRun(const FString& Options)
+{
 	GetGameInstance()->GetSubsystem<UProgressSubsystem>()->ResetRun();
-	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)));
+	UGameplayStatics::OpenLevel(this, FName(*UGameplayStatics::GetCurrentLevelName(this)), true, Options);
 }
 
 void AJamPlayerController::ShowScreen(EJamScreen NewScreen, UDocumentDefinition* Document)
@@ -203,6 +252,25 @@ void AJamPlayerController::ShowScreen(EJamScreen NewScreen, UDocumentDefinition*
 	Screen = NewScreen;
 	ShownDocument = Document;
 	UpdateInputLock();
+
+	const bool bMenu = Screen == EJamScreen::MainMenu || Screen == EJamScreen::Paused;
+	if (Menu)
+	{
+		Menu->ShowFor(Screen);
+	}
+	if (bMenu)
+	{
+		FInputModeGameAndUI Mode;
+		Mode.SetHideCursorDuringCapture(false);
+		Mode.SetWidgetToFocus(Menu->GetInitialFocus());
+		SetInputMode(Mode);
+	}
+	else
+	{
+		SetInputMode(FInputModeGameOnly());
+	}
+	SetShowMouseCursor(bMenu);
+	SetPause(Screen == EJamScreen::Paused);
 	OnScreenChanged.Broadcast(Screen);
 }
 

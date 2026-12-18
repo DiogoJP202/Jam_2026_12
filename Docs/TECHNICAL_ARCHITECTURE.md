@@ -28,6 +28,7 @@ Os subsistemas não conhecem a UI nem os objetos do mapa: eles emitem eventos.
 | `ItemPickup`, `DocumentPickup`, `TimeDoor`, `SafeInteractable` | Especializam só a ação (`JamObjects`) | os do pai |
 | `JamPlayerController` | Input, tela atual, bloqueio de controle, HUD | `OnScreenChanged` |
 | `JamHUDWidget` | Apresentação provisória | nenhum |
+| `JamMenuWidget` | Menu inicial e pausa; chama o `JamPlayerController` | nenhum |
 | `JamSettings` | Épocas, sublevels e tempos (`DefaultGame.ini`) | nenhum |
 
 ## Fluxos
@@ -38,7 +39,9 @@ Os subsistemas não conhecem a UI nem os objetos do mapa: eles emitem eventos.
 
 **Estado entre épocas:** os sublevels ficam sempre carregados, mas o `BeginPlay` dos atores **roda de novo** cada vez que a época volta a ser visível. Por isso, cada objeto consulta o `ProgressSubsystem` no `BeginPlay`. Um Blueprint novo que guarde estado deve fazer o mesmo.
 
-**Reinício:** `RestartRun` limpa o progresso (inventário e diário escutam `OnRunReset`) e recarrega o mapa.
+**Telas:** `EJamScreen` no `JamPlayerController` define o que aparece e o que cada tecla faz. O menu inicial é uma tela sobre o próprio quarto, sem mapa separado.
+
+**Reinício:** `RestartRun` e `ReturnToMainMenu` limpam o progresso (inventário e diário escutam `OnRunReset`) e recarregam o mapa. O primeiro usa a opção de URL `SkipMenu` para ir direto ao jogo.
 
 ## Cuidados
 

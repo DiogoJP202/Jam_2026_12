@@ -31,6 +31,7 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 | Scroll | Trocar item (ou documento, no diário) |
 | Tab ou J | Abrir e fechar o diário |
 | Ctrl ou C | Agachar |
+| Esc ou P | Pausar, voltar (no editor, use P: o Esc encerra o Play) |
 
 ## Equipe
 

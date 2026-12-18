@@ -72,10 +72,12 @@ def make_input():
         "cycle_action": action("IA_CycleItem", unreal.InputActionValueType.AXIS1D),
         "journal_action": action("IA_Journal", digital),
         "crouch_action": action("IA_Crouch", digital),
+        "pause_action": configure(action("IA_Pause", digital), trigger_when_paused=True),
     }
     context = create(ROOT + "/Input/IMC_Jam", unreal.InputMappingContext, unreal.InputMappingContext_Factory())
     for prop, keys in (("interact_action", ["E"]), ("cycle_action", ["MouseWheelAxis"]),
-                       ("journal_action", ["Tab", "J"]), ("crouch_action", ["LeftControl", "C"])):
+                       ("journal_action", ["Tab", "J"]), ("crouch_action", ["LeftControl", "C"]),
+                       ("pause_action", ["Escape", "P"])):
         for name in keys:
             key = unreal.Key()
             key.import_text(name)

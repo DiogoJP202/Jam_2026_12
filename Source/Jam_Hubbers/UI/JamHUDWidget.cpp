@@ -190,9 +190,10 @@ void UJamHUDWidget::HandleInventoryChanged()
 
 void UJamHUDWidget::HandleScreenChanged(EJamScreen Screen)
 {
-	SetVisible(Panel, Screen != EJamScreen::Gameplay);
+	const bool bPanel = Screen == EJamScreen::Document || Screen == EJamScreen::Journal || Screen == EJamScreen::Completed;
+	SetVisible(Panel, bPanel);
 	SetVisible(Crosshair, Screen == EJamScreen::Gameplay);
-	if (Screen == EJamScreen::Gameplay)
+	if (!bPanel)
 	{
 		return;
 	}
@@ -202,7 +203,7 @@ void UJamHUDWidget::HandleScreenChanged(EJamScreen Screen)
 	{
 		Title = LOCTEXT("CompletedTitle", "O cofre está aberto");
 		Body = LOCTEXT("CompletedBody", "Fim do protótipo. Obrigado por jogar.");
-		Hint = LOCTEXT("CompletedHint", "[E] Jogar novamente");
+		Hint = LOCTEXT("CompletedHint", "[E] Jogar novamente   [Esc] Menu principal");
 	}
 	else
 	{

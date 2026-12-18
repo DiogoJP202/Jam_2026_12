@@ -62,6 +62,12 @@ Arraste um **Time Door** e escolha `Target Period`. Se a época estiver bloquead
 - Escala: 1 unidade = 1 cm. O quarto de teste tem 8 x 6 x 3 m.
 - Meshes precisam de colisão para bloquear o jogador e a mira.
 
+## Nome do jogo no menu
+
+Project Settings > Game > Jam > `Game Title`.
+
 ## Trocar o visual da interface
 
 Crie um Widget Blueprint com a classe pai `JamHUDWidget`, use os mesmos nomes de widget (`PromptText`, `MessageText`, `ItemText`, `ItemIcon`, `Panel`, `PanelTitle`, `PanelBody`, `PanelHint`, `Crosshair`) e escolha-o em `BP_JamPlayerController > HUD Class`. Os que faltarem são ignorados.
+
+O menu inicial e a pausa funcionam igual: classe pai `JamMenuWidget`, widgets `TitleText`, `PlayButton`, `ResumeButton`, `RestartButton`, `MainMenuButton` e `QuitButton`, e o campo `Menu Class`.

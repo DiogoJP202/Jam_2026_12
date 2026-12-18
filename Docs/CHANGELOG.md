@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 (18/12/2026)
+
+**Adicionado**
+- Menu inicial, com o quarto ao fundo, e pausa (Esc ou P) com continuar, reiniciar, menu principal e sair.
+- Esc na tela final volta ao menu.
+- O teste automático agora percorre os menus.
+
+**Limitações conhecidas**
+- Sem áudio, opções ou save.
+- Uso do mouse ainda não testado por uma pessoa. Testada só no PC de desenvolvimento.
+
 ## 0.1.0 (18/12/2026)
 
 Primeira build jogável de ponta a ponta, só com placeholders.

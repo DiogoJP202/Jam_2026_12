@@ -16,7 +16,7 @@ Select-String Saved\Logs\JamTests.log -Pattern "Test Completed"
 
 ## 2. Vertical slice automática (cerca de 30 s)
 
-O jogo se joga sozinho: confere Tab, Ctrl e W, mira em cada objeto, aperta E, viaja, abre o cofre e reinicia. Passa se o log tiver `JAMSMOKE RESULT: PASS`. As imagens ficam em `Saved/JamSmoke`. Não mexa no teclado durante o teste.
+O jogo se joga sozinho: passa pelo menu e pela pausa, confere Tab, Ctrl e W, mira em cada objeto, aperta E, viaja, abre o cofre, reinicia, volta ao menu e sai. Passa se o log tiver `JAMSMOKE RESULT: PASS`. As imagens ficam em `Saved/JamSmoke`. Não mexa no teclado durante o teste.
 
 ```powershell
 & "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\Jam_Hubbers.uproject" -game -JamSmoke -windowed -ResX=1280 -ResY=720 -abslog="$PWD\Saved\Logs\JamSmoke.log"
@@ -44,6 +44,7 @@ Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles def
 - [ ] Scroll troca entre dois ou mais itens e entre documentos no diário.
 - [ ] Viajar rápido e apertar E várias vezes na porta não trava.
 - [ ] Jogar de novo começa do zero.
+- [ ] Menu e pausa funcionam com o **mouse**. Ao voltar ao jogo, o cursor some e a câmera responde.
 - [ ] Alguém que nunca viu o jogo termina sem ajuda. Anote o tempo e onde travou.
 
 ## 5. Entregar para a equipe

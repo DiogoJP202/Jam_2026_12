@@ -1,5 +1,6 @@
 #include "Testing/JamSmokeTest.h"
 #include "Engine/GameInstance.h"
+#include "Framework/Application/SlateApplication.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/Character.h"
@@ -12,7 +13,6 @@
 #include "Systems/JournalSubsystem.h"
 #include "Systems/ProgressSubsystem.h"
 #include "Systems/TimelineSubsystem.h"
-#include "TimerManager.h"
 #include "UnrealClient.h"
 
 namespace
@@ -43,26 +43,80 @@ namespace
 	};
 
 	/** Teclas conferidas antes da slice, na ordem: diario abre, fecha, agacha, levanta, anda. */
-	const FKey KeyChecks[] = { EKeys::Tab, EKeys::Tab, EKeys::LeftControl, EKeys::LeftControl, EKeys::W };
+	const TArray<FKey>& GetKeyChecks()
+	{
+		static const TArray<FKey> Keys = { EKeys::Tab, EKeys::Tab, EKeys::LeftControl, EKeys::LeftControl, EKeys::W };
+		return Keys;
+	}
+
+	struct FMenuStep
+	{
+		/** Tela esperada antes de apertar a tecla. */
+		EJamScreen Screen;
+		FKey Key;
+		const TCHAR* Shot = nullptr;
+	};
+
+	/** Um roteiro por passagem pelo mapa: inicio, depois de "Jogar novamente", depois de "Menu principal". */
+	const TArray<FMenuStep>& GetMenuSteps(int32 Pass)
+	{
+		static const TArray<FMenuStep> Scripts[] =
+		{
+			{
+				{ EJamScreen::MainMenu, EKeys::Enter, TEXT("Menu") },
+				{ EJamScreen::Gameplay, EKeys::Escape },
+				{ EJamScreen::Paused, EKeys::Escape, TEXT("Pausa") },
+				{ EJamScreen::Gameplay, EKeys::Escape },
+				{ EJamScreen::Paused, EKeys::Enter },
+				{ EJamScreen::Gameplay, FKey() },
+			},
+			{
+				{ EJamScreen::Gameplay, EKeys::Escape },
+				{ EJamScreen::Paused, EKeys::Down },
+				{ EJamScreen::Paused, EKeys::Down, TEXT("PausaFoco") },
+				{ EJamScreen::Paused, EKeys::Enter },
+			},
+			{
+				{ EJamScreen::MainMenu, EKeys::Down },
+				{ EJamScreen::MainMenu, EKeys::Enter },
+			},
+		};
+		return Scripts[Pass];
+	}
 
 	constexpr double StepTimeout = 20.0;
 
-	/** Segunda passagem pelo mapa, depois do reinicio. */
-	bool bRestarted = false;
+	constexpr int32 LastPass = 2;
+
+	/** Passagem atual pelo mapa; sobrevive ao recarregamento. */
+	int32 Pass = 0;
 }
 
 void UJamSmokeTest::BeginPlay()
 {
 	Super::BeginPlay();
 	StepStartTime = FPlatformTime::Seconds();
-	// Uma vez por quadro: depois de um engasgo, o timer dispararia varias vezes antes de o input ser processado.
-	FTimerManagerTimerParameters Parameters;
-	Parameters.bLoop = true;
-	Parameters.bMaxOncePerFrame = true;
-	Parameters.FirstDelay = 2.f;
-	GetWorld()->GetTimerManager().SetTimer(Timer, this, &UJamSmokeTest::Advance, 0.25f, Parameters);
+	const double FirstAdvance = StepStartTime + 2.0;
+	Ticker = FTSTicker::GetCoreTicker().AddTicker(FTickerDelegate::CreateWeakLambda(this, [this, FirstAdvance](float)
+	{
+		if (FPlatformTime::Seconds() >= FirstAdvance)
+		{
+			Advance();
+		}
+		return true;
+	}), 0.25f);
 }
 
+void UJamSmokeTest::EndPlay(const EEndPlayReason::Type Reason)
+{
+	FTSTicker::RemoveTicker(Ticker);
+	if (Reason == EEndPlayReason::Quit && Pass == LastPass && MenuStep == GetMenuSteps(Pass).Num())
+	{
+		UE_LOG(LogJam, Display, TEXT("JAMSMOKE RESULT: PASS (menus, slice completa, reinicio limpo e saida)"));
+		GLog->Flush();
+	}
+	Super::EndPlay(Reason);
+}
 AJamPlayerController* UJamSmokeTest::GetPlayer() const
 {
 	return CastChecked<AJamPlayerController>(GetOwner());
@@ -102,7 +156,14 @@ void UJamSmokeTest::Advance()
 
 	if (FPlatformTime::Seconds() - StepStartTime > StepTimeout)
 	{
-		Finish(false, FString::Printf(TEXT("tempo esgotado no passo %d"), Step));
+		Fail(FString::Printf(TEXT("tempo esgotado no passo %d"), Step));
+		return;
+	}
+	if (TypedKey.IsValid())
+	{
+		const FKeyEvent Event(TypedKey, FModifierKeysState(), 0, false, 0, 0);
+		TypedKey = FKey();
+		FSlateApplication::Get().ProcessKeyUpEvent(Event);
 		return;
 	}
 	if (HeldKey.IsValid())
@@ -114,17 +175,23 @@ void UJamSmokeTest::Advance()
 	{
 		return;
 	}
-	if (bRestarted)
+	if (Pass > 0 && MenuStep == 0)
 	{
 		const bool bClean = Progress->GetFacts().Num() == 1
 			&& Progress->HasFact(JamTags::Period_Cyberpunk)
 			&& Game->GetSubsystem<UInventorySubsystem>()->GetItems().IsEmpty()
 			&& Game->GetSubsystem<UJournalSubsystem>()->GetDocuments().IsEmpty();
-		Finish(bClean, bClean ? TEXT("slice completa e reinicio limpo") : TEXT("o reinicio nao limpou o estado"));
+		if (!bClean)
+		{
+			Fail(TEXT("a nova partida nao limpou o estado"));
+			return;
+		}
+	}
+	if (AdvanceMenus() || Pass > 0)
+	{
 		return;
 	}
-
-	if (KeyCheck <= UE_ARRAY_COUNT(KeyChecks))
+	if (KeyCheck <= GetKeyChecks().Num())
 	{
 		const ACharacter* Character = Player->GetCharacter();
 		const bool bOk = KeyCheck == 0
@@ -135,13 +202,13 @@ void UJamSmokeTest::Advance()
 			|| (KeyCheck == 5 && FVector::Dist2D(KeyCheckLocation, Character->GetActorLocation()) > 10.f);
 		if (!bOk)
 		{
-			Finish(false, FString::Printf(TEXT("a tecla %s nao teve efeito (conferencia %d)"), *KeyChecks[KeyCheck - 1].ToString(), KeyCheck));
+			Fail(FString::Printf(TEXT("a tecla %s nao teve efeito (conferencia %d)"), *GetKeyChecks()[KeyCheck - 1].ToString(), KeyCheck));
 			return;
 		}
-		if (KeyCheck < UE_ARRAY_COUNT(KeyChecks))
+		if (KeyCheck < GetKeyChecks().Num())
 		{
 			KeyCheckLocation = Character->GetActorLocation();
-			PressKey(KeyChecks[KeyCheck]);
+			PressKey(GetKeyChecks()[KeyCheck]);
 		}
 		else
 		{
@@ -151,11 +218,12 @@ void UJamSmokeTest::Advance()
 		return;
 	}
 
-	if (Step == UE_ARRAY_COUNT(Steps))	{
+	if (Step == UE_ARRAY_COUNT(Steps))
+	{
 		if (Player->GetScreen() == EJamScreen::Completed)
 		{
 			Screenshot(TEXT("Final"));
-			bRestarted = true;
+			++Pass;
 			PressKey(EKeys::E);
 		}
 		return;
@@ -173,7 +241,7 @@ void UJamSmokeTest::Advance()
 		}
 		if (!AimAt(Current.Target, true))
 		{
-			Finish(false, FString::Printf(TEXT("ator com a tag %s nao encontrado"), Current.Target));
+			Fail(FString::Printf(TEXT("ator com a tag %s nao encontrado"), Current.Target));
 			return;
 		}
 		++AimTicks;
@@ -191,7 +259,7 @@ void UJamSmokeTest::Advance()
 	{
 		if (!Player->GetInteraction()->GetFocusedActor())
 		{
-			Finish(false, FString::Printf(TEXT("%s nao entrou na mira"), Current.Target));
+			Fail(FString::Printf(TEXT("%s nao entrou na mira"), Current.Target));
 			return;
 		}
 		Screenshot(*FString::Printf(TEXT("Passo%02d"), Step));
@@ -204,13 +272,55 @@ void UJamSmokeTest::Advance()
 	const bool bFactOk = !Current.ExpectedFact || Progress->HasFact(Fact);
 	if (!bFactOk || Timeline->GetCurrentPeriod() != Current.ExpectedPeriod)
 	{
-		Finish(false, FString::Printf(TEXT("%s: fato ou epoca inesperados"), Current.Target));
+		Fail(FString::Printf(TEXT("%s: fato ou epoca inesperados"), Current.Target));
 		return;
 	}
 	UE_LOG(LogJam, Display, TEXT("JAMSMOKE passo %d ok: %s"), Step, Current.Target);
 	++Step;
 	AimTicks = 0;
 	StepStartTime = FPlatformTime::Seconds();
+}
+
+bool UJamSmokeTest::AdvanceMenus()
+{
+	const TArray<FMenuStep>& Script = GetMenuSteps(Pass);
+	if (MenuStep >= Script.Num())
+	{
+		return false;
+	}
+
+	const FMenuStep& Current = Script[MenuStep];
+	const bool bShouldPause = Current.Screen == EJamScreen::Paused;
+	if (GetPlayer()->GetScreen() != Current.Screen || GetPlayer()->IsPaused() != bShouldPause)
+	{
+		Fail(FString::Printf(TEXT("menu: passagem %d, passo %d, tela %s, esperada %s"), Pass, MenuStep,
+			*UEnum::GetValueAsString(GetPlayer()->GetScreen()), *UEnum::GetValueAsString(Current.Screen)));
+		return true;
+	}
+
+	UE_LOG(LogJam, Display, TEXT("JAMSMOKE menu ok: passagem %d, passo %d, %s"), Pass, MenuStep, *UEnum::GetValueAsString(Current.Screen));
+	if (Current.Shot)
+	{
+		Screenshot(Current.Shot);
+	}
+	++MenuStep;
+	StepStartTime = FPlatformTime::Seconds();
+	if (Pass == 1 && MenuStep == Script.Num())
+	{
+		++Pass;
+		MenuStep = 0;
+	}
+	if (Current.Key.IsValid())
+	{
+		TypeKey(Current.Key);
+	}
+	return true;
+}
+
+void UJamSmokeTest::TypeKey(const FKey& Key)
+{
+	TypedKey = Key;
+	FSlateApplication::Get().ProcessKeyDownEvent(FKeyEvent(Key, FModifierKeysState(), 0, false, 0, 0));
 }
 
 void UJamSmokeTest::PressKey(const FKey& Key)
@@ -233,10 +343,10 @@ void UJamSmokeTest::Screenshot(const TCHAR* Name) const
 	FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("JamSmoke") / Name, true, false);
 }
 
-void UJamSmokeTest::Finish(bool bPassed, const FString& Reason)
+void UJamSmokeTest::Fail(const FString& Reason)
 {
-	GetWorld()->GetTimerManager().ClearTimer(Timer);
-	UE_LOG(LogJam, Display, TEXT("JAMSMOKE RESULT: %s (%s)"), bPassed ? TEXT("PASS") : TEXT("FAIL"), *Reason);
+	FTSTicker::RemoveTicker(Ticker);
+	UE_LOG(LogJam, Display, TEXT("JAMSMOKE RESULT: FAIL (%s)"), *Reason);
 	GLog->Flush();
-	FPlatformMisc::RequestExitWithStatus(false, bPassed ? 0 : 1);
+	FPlatformMisc::RequestExitWithStatus(false, 1);
 }

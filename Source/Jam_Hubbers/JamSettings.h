@@ -12,6 +12,10 @@ class JAM_HUBBERS_API UJamSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
+	/** Titulo no menu inicial. */
+	UPROPERTY(Config, EditAnywhere, Category = "Jogo")
+	FText GameTitle;
+
 	/** Sublevel de cada epoca. Precisa tambem estar na janela Levels do mapa persistente. */
 	UPROPERTY(Config, EditAnywhere, Category = "Epocas")
 	TMap<EJamPeriod, TSoftObjectPtr<UWorld>> PeriodLevels;

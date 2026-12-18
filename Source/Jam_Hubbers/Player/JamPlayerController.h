@@ -9,6 +9,7 @@ class UDocumentDefinition;
 class UInputAction;
 class UInputMappingContext;
 class UInteractionComponent;
+class UJamMenuWidget;
 class UUserWidget;
 struct FInputActionValue;
 
@@ -19,7 +20,9 @@ enum class EJamScreen : uint8
 	Gameplay,
 	Document,
 	Journal,
-	Completed
+	Completed,
+	MainMenu,
+	Paused
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FJamScreenChanged, EJamScreen, Screen);
@@ -46,8 +49,13 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Jam|UI")
 	void CloseScreen();
 
+	/** Nova partida, direto no jogo. */
 	UFUNCTION(BlueprintCallable, Category = "Jam")
 	void RestartRun();
+
+	/** Nova partida, passando pelo menu inicial. */
+	UFUNCTION(BlueprintCallable, Category = "Jam")
+	void ReturnToMainMenu();
 
 	/** Tela ou documento exibido mudou. */
 	UPROPERTY(BlueprintAssignable, Category = "Jam|UI")
@@ -73,9 +81,16 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|Input")
 	TObjectPtr<UInputAction> CrouchAction;
 
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|Input")
+	TObjectPtr<UInputAction> PauseAction;
+
 	/** Padrao: JamHUDWidget. Troque por um Widget Blueprint filho dele para refazer o visual. */
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
 	TSubclassOf<UUserWidget> HUDClass;
+
+	/** Padrao: JamMenuWidget. */
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
+	TSubclassOf<UJamMenuWidget> MenuClass;
 
 	/** Espera entre abrir o cofre e mostrar a tela final. */
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
@@ -89,6 +104,7 @@ private:
 	void HandleCycle(const FInputActionValue& Value);
 	void HandleJournal();
 	void HandleCrouch();
+	void HandlePause();
 
 	UFUNCTION()
 	void HandleDocumentOpened(UDocumentDefinition* Document);
@@ -99,6 +115,10 @@ private:
 
 	void ShowScreen(EJamScreen NewScreen, UDocumentDefinition* Document = nullptr);
 	void UpdateInputLock();
+	void OpenRun(const FString& Options);
+
+	UPROPERTY()
+	TObjectPtr<UJamMenuWidget> Menu;
 
 	UPROPERTY()
 	TObjectPtr<UDocumentDefinition> ShownDocument;
