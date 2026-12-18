@@ -27,7 +27,6 @@ No editor, a vista de cima (Top) fica na mesma orientação: **+X** aponta para 
 - O jogador tem 68 cm de largura. Passagem mínima: **80 cm**. Os pontos mais apertados são a área do bar (80 cm entre balcão e prateleiras) e o vão do banheiro (90 cm).
 - Deixe livres 1,5 m diante da entrada nas três épocas.
 - A cama de casal fica praticamente encostada na parede do banheiro. Acima de 170 x 210 cm, contando a estrutura, ela começa a disputar espaço com o criado-mudo, e a planta precisa ser revista.
-- Os blocos da build v0.3.0 ainda têm a cama de solteiro (130 x 206) e o criado-mudo em X = 100. Ao importar a arte, use as posições desta tabela.
 
 ## Observações
 

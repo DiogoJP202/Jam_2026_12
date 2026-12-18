@@ -7,7 +7,7 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 
 | Quando | O quê | Situação |
 |---|---|---|
-| 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.3.0). Falta playtest humano |
+| 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.3.1). Falta playtest humano |
 | 19/12, 13h30 | Conteúdo congelado | |
 | 19/12, 14h30 | Build final validada | |
 | 19/12, 15h | **Entrega** | |
@@ -20,7 +20,7 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 - [x] Viagem entre as três épocas, com bloqueio e fade: validado
 - [x] Progressão, puzzle configurável, cofre, tela final e reinício: validado
 - [x] Processo de build: validado
-- [ ] Playtest humano da v0.3.0: mouse, scroll, colisão e velocidade (Diogo)
+- [ ] Playtest humano da v0.3.1: mouse, scroll, colisão e velocidade (Diogo)
 - [ ] Abrir a build em outro PC (Diogo)
 - [ ] Copiar o projeto para fora deste PC a cada versão, como descrito em [TESTING.md](TESTING.md) (Diogo)
 

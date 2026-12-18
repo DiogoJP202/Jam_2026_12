@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.1 (18/12/2026)
+
+**Alterado**
+- Cama de casal (170 x 210 cm) no lugar da de solteiro, e criado-mudo 10 cm mais perto da janela, nas três épocas.
+
 ## 0.3.0 (18/12/2026)
 
 **Alterado**

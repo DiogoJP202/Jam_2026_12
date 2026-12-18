@@ -192,8 +192,8 @@ def room(title, light_color, intensity, wall, prop, view):
     box("Banheiro_Verga", (-205, 263, 255), (90, 10, 90), wall)
 
     box("Mesa_Escritorio", (217, 15, 38), (80, 300, 76), prop)
-    box("Cama", (-12, 447, 25), (130, 206, 50), prop)
-    box("Criado_Mudo", (100, 505, 30), (50, 60, 60), prop)
+    box("Cama", (-18, 445, 25), (170, 210, 50), prop)
+    box("Criado_Mudo", (110, 505, 30), (50, 60, 60), prop)
     box("Sofa_Assento", (-6, -75, 22), (162, 65, 44), prop)
     box("Sofa_Encosto", (-6, -46, 45), (162, 18, 90), prop)
     box("TV_Rack", (-7, -234, 25), (90, 40, 50), prop)
@@ -223,7 +223,7 @@ def make_maps(fuse, note):
          make_material("MI_Teste_CyberParede", (0.08, 0.09, 0.2, 1)),
          make_material("MI_Teste_CyberObjeto", (0.35, 0.05, 0.3, 1)),
          make_material("MI_Teste_CyberJanela", (0.25, 0.02, 0.45, 1), window))
-    interactive(unreal.DocumentPickup, "Teste_Nota", "Slice.Note", (100, 505, 62), (20, 30, 3), -90,
+    interactive(unreal.DocumentPickup, "Teste_Nota", "Slice.Note", (110, 505, 62), (20, 30, 3), -90,
                 special, document=note, granted_facts=tags("Period.Devastation"))
     interactive(unreal.PuzzleInteractable, "Teste_Painel", "Slice.Panel", (-277, 60, 150), (15, 60, 60), 0,
                 special, prompt="Examinar painel", required_item=fuse, solved_fact=tag("Puzzle.Teste.Painel"),
