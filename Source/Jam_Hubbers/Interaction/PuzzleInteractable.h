@@ -73,7 +73,11 @@ protected:
 	virtual FGameplayTag GetSolvedFact() const { return SolvedFact; }
 
 	/** Acao da subclasse, com as condicoes ja satisfeitas. False: falhou ou pediu uma tela (OpenScreen); nada e gravado. */
-	virtual bool Execute(FJamInteractionResult& Result) { return true; }
+	virtual bool Execute(FJamInteractionResult& Result)
+	{
+		Result.SuccessSound = EJamSound::Puzzle;
+		return true;
+	}
 
 	/** Ajusta o visual para resolvido. */
 	virtual void ApplySolvedState();

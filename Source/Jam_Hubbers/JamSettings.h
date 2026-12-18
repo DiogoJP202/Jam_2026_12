@@ -12,6 +12,21 @@ class JAM_HUBBERS_API UJamSettings : public UDeveloperSettings
 	GENERATED_BODY()
 
 public:
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	TMap<EJamPeriod, TSoftObjectPtr<class USoundBase>> Ambience;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Audio")
+	TMap<EJamSound, TSoftObjectPtr<USoundBase>> Sounds;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = 0, ClampMax = 1))
+	float AmbienceVolume = 0.34f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = 0, ClampMax = 1))
+	float EffectsVolume = 0.58f;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Audio", meta = (ClampMin = 0, ClampMax = 1))
+	float InterfaceVolume = 0.36f;
+
 	/** Titulo no menu inicial. */
 	UPROPERTY(Config, EditAnywhere, Category = "Jogo")
 	FText GameTitle;

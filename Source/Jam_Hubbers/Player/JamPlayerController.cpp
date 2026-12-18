@@ -1,6 +1,9 @@
 #include "Player/JamPlayerController.h"
 #include "Blueprint/UserWidget.h"
 #include "Camera/CameraComponent.h"
+#include "Components/AudioComponent.h"
+#include "Sound/SoundBase.h"
+#include "Jam_Hubbers.h"
 #include "Data/DocumentDefinition.h"
 #include "Engine/GameInstance.h"
 #include "Engine/LocalPlayer.h"
@@ -78,6 +81,8 @@ void AJamPlayerController::BeginPlay()
 			ButtonScreens.Add(Widget);
 		}
 	}
+	Timeline->OnPeriodChanged.AddDynamic(this, &AJamPlayerController::StartAmbience);
+	Timeline->OnTransitionStarted.AddDynamic(this, &AJamPlayerController::StartTravelSound);
 	Timeline->StartInWorld();
 	ShowScreen(MenuClass && !GetWorld()->URL.HasOption(SkipMenuOption) ? EJamScreen::MainMenu : EJamScreen::Gameplay);
 
@@ -262,9 +267,56 @@ void AJamPlayerController::HandleCrouch()
 	}
 }
 
+void AJamPlayerController::PlayFeedback(EJamSound Sound)
+{
+	const UJamSettings* Settings = GetDefault<UJamSettings>();
+	const TSoftObjectPtr<USoundBase>* Clip = Settings->Sounds.Find(Sound);
+	if (Clip && !Clip->IsNull())
+	{
+		if (USoundBase* Audio = Clip->LoadSynchronous())
+		{
+			const bool bUI = Sound == EJamSound::Focus || Sound == EJamSound::Confirm;
+			UGameplayStatics::PlaySound2D(this, Audio, bUI ? Settings->InterfaceVolume : Settings->EffectsVolume);
+			UE_LOG(LogJam, Verbose, TEXT("Audio: %s"), *Audio->GetName());
+		}
+	}
+}
+
+void AJamPlayerController::StartTravelSound(EJamPeriod Period)
+{
+	if (IsValid(ActiveAmbience))
+	{
+		ActiveAmbience->FadeOut(GetDefault<UJamSettings>()->FadeSeconds, 0.f);
+	}
+	PlayFeedback(EJamSound::Travel);
+}
+
+void AJamPlayerController::StartAmbience(EJamPeriod Period)
+{
+	if (IsValid(ActiveAmbience))
+	{
+		ActiveAmbience->Stop();
+		ActiveAmbience = nullptr;
+	}
+	const UJamSettings* Settings = GetDefault<UJamSettings>();
+	const TSoftObjectPtr<USoundBase>* Clip = Settings->Ambience.Find(Period);
+	if (Clip && !Clip->IsNull())
+	{
+		if (USoundBase* Audio = Clip->LoadSynchronous())
+		{
+			ActiveAmbience = UGameplayStatics::SpawnSound2D(this, Audio, Settings->AmbienceVolume);
+			UE_LOG(LogJam, Verbose, TEXT("Ambiente: %s"), *Audio->GetName());
+		}
+	}
+}
+
 void AJamPlayerController::HandleFeedback(FJamInteractionResult Result)
 {
-	if (Result.OpenScreen != EJamScreen::Gameplay)
+	if (Result.OpenScreen == EJamScreen::Gameplay)
+	{
+		PlayFeedback(Result.bSuccess ? Result.SuccessSound : EJamSound::Invalid);
+	}
+	else
 	{
 		// Abrir a tela solta o foco: guarda o alvo antes.
 		KeypadTarget = Cast<ASafeInteractable>(Interaction->GetFocusedActor());
@@ -341,6 +393,10 @@ bool AJamPlayerController::SubmitCode(const FString& Entered)
 	{
 		CloseScreen();
 		Interaction->OnFeedback.Broadcast(Result);
+	}
+	else
+	{
+		PlayFeedback(EJamSound::Invalid);
 	}
 	return Result.bSuccess;
 }

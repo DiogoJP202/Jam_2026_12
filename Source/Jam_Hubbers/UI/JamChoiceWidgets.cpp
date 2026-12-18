@@ -202,6 +202,7 @@ void UJamKeypadWidget::AddDigit(int32 Digit)
 	Entered.AppendInt(Digit);
 	if (Entered.Len() < GetJamPlayer()->GetCodeLength())
 	{
+		GetJamPlayer()->PlayFeedback(EJamSound::Confirm);
 		Refresh(FText::GetEmpty());
 	}
 	else if (!GetJamPlayer()->SubmitCode(Entered))
@@ -244,6 +245,7 @@ void UJamKeypadWidget::HandleDigit()
 
 void UJamKeypadWidget::HandleErase()
 {
+	GetJamPlayer()->PlayFeedback(EJamSound::Confirm);
 	Entered.LeftChopInline(1);
 	Refresh(FText::GetEmpty());
 }

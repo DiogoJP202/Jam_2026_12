@@ -49,6 +49,12 @@ Os subsistemas não conhecem a UI nem os objetos do mapa: eles emitem eventos.
 
 **Reinício:** `RestartRun` e `ReturnToMainMenu` limpam o progresso (inventário e diário escutam `OnRunReset`) e recarregam o mapa. O primeiro usa a opção de URL `SkipMenu` para ir direto ao jogo, sem menu nem abertura.
 
+## Áudio
+
+Em Project Settings > Game > Jam > Audio, `Ambience` escolhe um loop por época e `Sounds` associa cada ação a um som. Há volumes de ambiente, efeitos e interface. Campo vazio fica em silêncio. Importe WAVs em `Content/Jam/Audio` para entrarem no pacote e ligue `Looping` nas ambiências. Os 11 sons da v0.5.0 são sínteses provisórias próprias.
+
+O controller reduz o ambiente ao iniciar a viagem e troca o loop em `OnPeriodChanged`. A interação informa `SuccessSound`. Abrir seletor ou teclado é neutro. Senha errada toca `Invalid` no envio. Restaurar objetos e alternar itens não repete o som de coleta.
+
 ## Cuidados
 
 - Época nova ou sublevel renomeado: atualize `JamSettings`, a janela Levels do mapa persistente e `MapsToCook` em `DefaultGame.ini`.

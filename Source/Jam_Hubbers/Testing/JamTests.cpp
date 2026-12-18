@@ -157,7 +157,9 @@ bool FJamPuzzleTest::RunTest(const FString&)
 	T.Inventory->AddItem(Other);
 	TestFalse("Item errado selecionado falha", IJamInteractable::Execute_Interact(Puzzle).bSuccess);
 	T.Inventory->CycleSelection(1);
-	TestTrue("Com tudo, resolve", IJamInteractable::Execute_Interact(Puzzle).bSuccess);
+	const FJamInteractionResult Solved = IJamInteractable::Execute_Interact(Puzzle);
+	TestTrue("Com tudo, resolve", Solved.bSuccess);
+	TestTrue("Som de puzzle", Solved.SuccessSound == EJamSound::Puzzle);
 	TestTrue("Concede os fatos", T.Progress->HasFact(JamTags::Period_Devastation));
 	TestTrue("Marca o item e o mantem", T.Inventory->IsUsed(Key) && T.Inventory->HasItem(Key));
 	TestFalse("Nao resolve duas vezes", IJamInteractable::Execute_Interact(Puzzle).bSuccess);
@@ -186,7 +188,9 @@ bool FJamSafeTest::RunTest(const FString&)
 	TestTrue("Com a condicao, pede senha", Result.OpenScreen == EJamScreen::Keypad && !Result.bSuccess);
 	TestFalse("Senha errada nao abre", Safes[0]->SubmitCode(TEXT("1234")).bSuccess);
 	TestFalse("Continua fechado", T.Progress->HasFact(JamTags::Game_SafeOpened));
-	TestTrue("Senha certa abre", Safes[0]->SubmitCode(TEXT("4071")).bSuccess);
+	const FJamInteractionResult Opened = Safes[0]->SubmitCode(TEXT("4071"));
+	TestTrue("Senha certa abre", Opened.bSuccess);
+	TestTrue("Som do cofre", Opened.SuccessSound == EJamSound::Safe);
 	TestTrue("Conclui o jogo", T.Progress->HasFact(JamTags::Game_Completed));
 	TestTrue("Aberto tambem na outra epoca", Safes[1]->IsSolved());
 	return true;

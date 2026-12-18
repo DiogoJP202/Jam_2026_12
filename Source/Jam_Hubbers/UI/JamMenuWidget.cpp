@@ -79,11 +79,13 @@ TArray<UButton*> UJamMenuWidget::GetButtons() const
 
 void UJamMenuWidget::HandlePlay()
 {
+	GetJamPlayer()->PlayFeedback(EJamSound::Confirm);
 	GetJamPlayer()->StartRun();
 }
 
 void UJamMenuWidget::HandleResume()
 {
+	GetJamPlayer()->PlayFeedback(EJamSound::Confirm);
 	GetJamPlayer()->CloseScreen();
 }
 

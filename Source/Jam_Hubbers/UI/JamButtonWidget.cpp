@@ -55,6 +55,10 @@ void UJamButtonWidget::NativeOnFocusChanging(const FWeakWidgetPath& PreviousFocu
 		const bool bFocused = Widget && NewWidgetPath.ContainsWidget(Widget.Get());
 		if (bFocused)
 		{
+			if (FocusedButton && FocusedButton != Button)
+			{
+				GetJamPlayer()->PlayFeedback(EJamSound::Focus);
+			}
 			FocusedButton = Button;
 		}
 		Button->SetBackgroundColor(bFocused ? FLinearColor(0.17f, 0.95f, 0.82f) : FLinearColor(0.018f, 0.057f, 0.083f));

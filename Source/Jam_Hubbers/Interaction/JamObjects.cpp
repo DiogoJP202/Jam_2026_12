@@ -40,6 +40,7 @@ FGameplayTag AItemPickup::GetSolvedFact() const
 
 bool AItemPickup::Execute(FJamInteractionResult& Result)
 {
+	Result.SuccessSound = EJamSound::Pickup;
 	return GetSystem<UInventorySubsystem>()->AddItem(Item);
 }
 
@@ -82,6 +83,7 @@ bool ATimeDoor::Execute(FJamInteractionResult& Result)
 	UTimelineSubsystem* Timeline = GetSystem<UTimelineSubsystem>();
 	if (!bPlayerChooses)
 	{
+		Result.SuccessSound = EJamSound::None;
 		return Timeline->RequestTransition(TargetPeriod);
 	}
 	if (!Timeline->GetDestinations().IsEmpty())
@@ -115,6 +117,7 @@ bool ASafeInteractable::Execute(FJamInteractionResult& Result)
 		Result.OpenScreen = EJamScreen::Keypad;
 		return false;
 	}
+	Result.SuccessSound = EJamSound::Safe;
 	if (bCompletesGame)
 	{
 		GetSystem<UProgressSubsystem>()->AddFact(JamTags::Game_Completed);

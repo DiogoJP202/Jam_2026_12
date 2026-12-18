@@ -42,6 +42,20 @@ struct FJamCondition
 	FGameplayTagContainer BlockedFacts;
 };
 
+UENUM()
+enum class EJamSound : uint8
+{
+	None,
+	Travel,
+	Pickup,
+	Success,
+	Invalid,
+	Puzzle,
+	Safe,
+	Focus,
+	Confirm
+};
+
 /** Resposta de uma interacao. A UI mostra a mensagem; o objeto nao conhece a UI. */
 USTRUCT(BlueprintType)
 struct FJamInteractionResult
@@ -50,6 +64,9 @@ struct FJamInteractionResult
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Jam")
 	bool bSuccess = false;
+
+	UPROPERTY()
+	EJamSound SuccessSound = EJamSound::Success;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Jam")
 	FText Message;

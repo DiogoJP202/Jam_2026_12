@@ -24,6 +24,7 @@ class JAM_HUBBERS_API AJamPlayerController : public APlayerController
 
 public:
 	AJamPlayerController();
+	void PlayFeedback(EJamSound Sound);
 
 	UFUNCTION(BlueprintPure, Category = "Jam|UI")
 	EJamScreen GetScreen() const { return Screen; }
@@ -128,6 +129,15 @@ protected:
 	TObjectPtr<UInteractionComponent> Interaction;
 
 private:
+	UPROPERTY(Transient)
+	TObjectPtr<class UAudioComponent> ActiveAmbience;
+
+	UFUNCTION()
+	void StartAmbience(EJamPeriod Period);
+
+	UFUNCTION()
+	void StartTravelSound(EJamPeriod Period);
+
 	void HandleIntroClick();
 	void HandleInteract();
 	void HandleCycle(const FInputActionValue& Value);
