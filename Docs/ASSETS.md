@@ -39,7 +39,7 @@ Posições em [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md). Medidas em largura x profundid
 | Paredes, piso e teto | Quarto de 1100 x 570 x 300 | Basta a textura: a estrutura em blocos já existe |
 | Janela | Vão de 900 x 200, a 60 do chão | Moldura |
 | Paisagem da janela | Imagem larga, proporção 4,5 por 1 | Uma por época. É o que mais diferencia as três |
-| Cama | 130 x 206 x 50 | |
+| Cama de casal | até 170 x 210 x 50 | Largura x comprimento, já com a estrutura. A cabeceira pode ser mais alta |
 | Criado-mudo | 60 x 50 x 60 | |
 | Sofá | 162 x 71 x 90 | |
 | TV e rack | 90 x 40 x 105 | Rack de 50 e tela de 55 de altura |
