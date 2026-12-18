@@ -6,6 +6,7 @@
 #include "Components/HorizontalBox.h"
 #include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
+#include "Components/SizeBox.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
 #include "Components/VerticalBoxSlot.h"
@@ -39,6 +40,10 @@ namespace
 		{
 			Block->SetText(Text);
 			SetVisible(Block, !Text.IsEmpty());
+			if (UBorder* Plate = Cast<UBorder>(Block->GetParent()))
+			{
+				SetVisible(Plate, !Text.IsEmpty());
+			}
 		}
 	}
 
@@ -76,7 +81,8 @@ TSharedRef<SWidget> UJamHUDWidget::RebuildWidget()
 void UJamHUDWidget::BuildDefaultLayout()
 {
 	const FLinearColor White(0.92f, 0.92f, 0.88f);
-	const FLinearColor Dim(0.6f, 0.6f, 0.56f);
+	const FLinearColor Dim(0.57f, 0.84f, 0.9f);
+	const FLinearColor Accent(0.25f, 1.f, 0.84f);
 	const FVector2D Center(0.5, 0.5);
 
 	UCanvasPanel* Canvas = WidgetTree->ConstructWidget<UCanvasPanel>();
@@ -87,14 +93,23 @@ void UJamHUDWidget::BuildDefaultLayout()
 	Crosshair = Dot;
 	Place(Canvas, Crosshair, Center, Center, FVector2D::ZeroVector);
 
-	PromptText = MakeText(WidgetTree, 18, White);
-	Place(Canvas, PromptText, FVector2D(0.5, 0.58), Center, FVector2D::ZeroVector);
+	auto BackedText = [this](UTextBlock* Text)
+	{
+		UBorder* Plate = WidgetTree->ConstructWidget<UBorder>();
+		Plate->SetBrushColor(FLinearColor(0.002f, 0.01f, 0.02f, 0.9f));
+		Plate->SetPadding(FMargin(14.f, 6.f));
+		Plate->SetContent(Text);
+		return Plate;
+	};
 
-	MessageText = MakeText(WidgetTree, 20, White);
-	Place(Canvas, MessageText, FVector2D(0.5, 0.82), Center, FVector2D::ZeroVector);
+	PromptText = MakeText(WidgetTree, 20, Accent);
+	Place(Canvas, BackedText(PromptText), FVector2D(0.5, 0.58), Center, FVector2D::ZeroVector);
 
-	ItemText = MakeText(WidgetTree, 18, White);
-	UTextBlock* UsedMark = MakeText(WidgetTree, 24, FLinearColor(0.9f, 0.1f, 0.08f));
+	MessageText = MakeText(WidgetTree, 19, FLinearColor(1.f, 0.81f, 0.44f));
+	Place(Canvas, BackedText(MessageText), FVector2D(0.5, 0.82), Center, FVector2D::ZeroVector);
+
+	ItemText = MakeText(WidgetTree, 19, Accent);
+	UTextBlock* UsedMark = MakeText(WidgetTree, 24, FLinearColor(1.f, 0.24f, 0.12f));
 	UsedMark->SetText(INVTEXT("X"));
 	ItemUsedMark = UsedMark;
 	UHorizontalBox* ItemRow = WidgetTree->ConstructWidget<UHorizontalBox>();
@@ -116,12 +131,16 @@ void UJamHUDWidget::BuildDefaultLayout()
 	PanelSlot->SetOffsets(FMargin(0.f));
 
 	UVerticalBox* Column = WidgetTree->ConstructWidget<UVerticalBox>();
-	Background->SetContent(Column);
-	PanelTitle = MakeText(WidgetTree, 28, White);
+	USizeBox* ReadingArea = WidgetTree->ConstructWidget<USizeBox>();
+	ReadingArea->SetWidthOverride(960.f);
+	ReadingArea->SetContent(Column);
+	Background->SetPadding(FMargin(56.f, 20.f));
+	Background->SetContent(ReadingArea);
+	PanelTitle = MakeText(WidgetTree, 32, Accent);
 	PanelBody = MakeText(WidgetTree, 18, White);
-	PanelBody->SetWrapTextAt(900.f);
+	PanelBody->SetAutoWrapText(true);
 	PanelBody->SetLineHeightPercentage(1.3f);
-	PanelHint = MakeText(WidgetTree, 14, Dim);
+	PanelHint = MakeText(WidgetTree, 16, Dim);
 	Column->AddChildToVerticalBox(PanelTitle)->SetPadding(FMargin(0.f, 0.f, 0.f, 28.f));
 	Column->AddChildToVerticalBox(PanelBody);
 	Column->AddChildToVerticalBox(PanelHint)->SetPadding(FMargin(0.f, 36.f, 0.f, 0.f));
@@ -213,14 +232,14 @@ void UJamHUDWidget::HandleScreenChanged(EJamScreen Screen)
 	if (UBorder* Background = Cast<UBorder>(Panel))
 	{
 		// Na abertura, o quarto ainda nao aparece.
-		Background->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, bIntro ? 1.f : 0.88f));
+		Background->SetBrushColor(FLinearColor(0.003f, 0.012f, 0.024f, bIntro ? 1.f : 0.94f));
 	}
 
 	FText Title, Body, Hint;
 	if (bIntro)
 	{
 		Body = GetJamPlayer()->GetIntroText();
-		Hint = LOCTEXT("IntroHint", "[E] Continuar   [Esc] Pular");
+		Hint = LOCTEXT("IntroHint", "[E / Clique] Continuar   [Esc] Pular");
 	}
 	else if (Screen == EJamScreen::Completed)
 	{

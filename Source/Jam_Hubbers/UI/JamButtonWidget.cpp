@@ -1,6 +1,6 @@
 #include "UI/JamButtonWidget.h"
 #include "Blueprint/WidgetTree.h"
-#include "Brushes/SlateNoResource.h"
+#include "Brushes/SlateRoundedBoxBrush.h"
 #include "Components/Border.h"
 #include "Components/Button.h"
 #include "Components/TextBlock.h"
@@ -12,8 +12,8 @@
 
 namespace
 {
-	const FLinearColor DimColor(0.35f, 0.35f, 0.33f);
-	const FLinearColor FocusColor(1.f, 0.62f, 0.1f);
+	const FLinearColor DimColor(0.66f, 0.83f, 0.84f);
+	const FLinearColor FocusColor(0.005f, 0.025f, 0.04f);
 }
 
 TSharedRef<SWidget> UJamButtonWidget::RebuildWidget()
@@ -57,6 +57,7 @@ void UJamButtonWidget::NativeOnFocusChanging(const FWeakWidgetPath& PreviousFocu
 		{
 			FocusedButton = Button;
 		}
+		Button->SetBackgroundColor(bFocused ? FLinearColor(0.17f, 0.95f, 0.82f) : FLinearColor(0.018f, 0.057f, 0.083f));
 		if (UTextBlock* Label = Cast<UTextBlock>(Button->GetContent()))
 		{
 			Label->SetColorAndOpacity(FSlateColor(bFocused ? FocusColor : DimColor));
@@ -93,7 +94,7 @@ void UJamButtonWidget::HandleHovered()
 UVerticalBox* UJamButtonWidget::MakeColumn()
 {
 	UBorder* Background = WidgetTree->ConstructWidget<UBorder>();
-	Background->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, 0.78f));
+	Background->SetBrushColor(FLinearColor(0.002f, 0.009f, 0.022f, 0.82f));
 	Background->SetHorizontalAlignment(HAlign_Center);
 	Background->SetVerticalAlignment(VAlign_Center);
 	WidgetTree->RootWidget = Background;
@@ -117,9 +118,12 @@ UButton* UJamButtonWidget::MakeButton(FName Name, const FText& Text)
 {
 	UButton* Button = WidgetTree->ConstructWidget<UButton>(UButton::StaticClass(), Name);
 	FButtonStyle Style = Button->GetStyle();
-	Style.SetNormal(FSlateNoResource()).SetHovered(FSlateNoResource()).SetPressed(FSlateNoResource());
+	const FSlateRoundedBoxBrush Frame(FLinearColor::White, 2.f, FLinearColor(0.27f, 0.64f, 0.67f, 0.6f), 1.f);
+	Style.SetNormal(Frame).SetHovered(Frame).SetPressed(Frame);
+	Style.SetNormalPadding(FMargin(22.f, 9.f)).SetPressedPadding(FMargin(22.f, 11.f, 22.f, 7.f));
+	Button->SetBackgroundColor(FLinearColor(0.018f, 0.057f, 0.083f));
 	Button->SetStyle(Style);
-	Button->SetContent(MakeLabel(Text, 22, DimColor));
+	Button->SetContent(MakeLabel(Text, 20, DimColor));
 	return Button;
 }
 

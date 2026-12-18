@@ -71,7 +71,7 @@ namespace
 				{ EJamScreen::MainMenu, EKeys::Enter, TEXT("Menu") },
 				{ EJamScreen::Intro, EKeys::E },
 				{ EJamScreen::Intro, EKeys::E },
-				{ EJamScreen::Intro, EKeys::E, TEXT("Abertura") },
+				{ EJamScreen::Intro, EKeys::LeftMouseButton, TEXT("Abertura") },
 				{ EJamScreen::Intro, EKeys::E },
 				{ EJamScreen::Gameplay, EKeys::Escape },
 				{ EJamScreen::Paused, EKeys::Escape, TEXT("Pausa") },
@@ -433,7 +433,11 @@ bool UJamSmokeTest::AdvanceMenus()
 		++Pass;
 		MenuStep = 0;
 	}
-	if (Current.Key.IsValid())
+	if (Current.Key == EKeys::LeftMouseButton)
+	{
+		PressKey(Current.Key);
+	}
+	else if (Current.Key.IsValid())
 	{
 		TypeKey(Current.Key);
 	}

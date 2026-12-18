@@ -128,6 +128,7 @@ protected:
 	TObjectPtr<UInteractionComponent> Interaction;
 
 private:
+	void HandleIntroClick();
 	void HandleInteract();
 	void HandleCycle(const FInputActionValue& Value);
 	void HandleJournal();

@@ -16,8 +16,8 @@
 
 namespace
 {
-	const FLinearColor TitleColor(0.92f, 0.92f, 0.88f);
-	const FLinearColor ErrorColor(0.9f, 0.15f, 0.1f);
+	const FLinearColor TitleColor(0.52f, 1.f, 0.91f);
+	const FLinearColor ErrorColor(1.f, 0.32f, 0.21f);
 }
 
 // --- Viagem
@@ -112,17 +112,17 @@ void UJamKeypadWidget::BuildDefaultLayout()
 	Column->AddChildToVerticalBox(MessageText)->SetPadding(FMargin(0.f, 8.f, 0.f, 20.f));
 
 	UUniformGridPanel* Grid = WidgetTree->ConstructWidget<UUniformGridPanel>();
-	Grid->SetSlotPadding(FMargin(18.f, 8.f));
+	Grid->SetSlotPadding(FMargin(5.f, 5.f));
 	Column->AddChildToVerticalBox(Grid);
 	for (int32 Digit = 0; Digit < 10; ++Digit)
 	{
 		UButton* Button = MakeButton(*FString::Printf(TEXT("Digit%d"), Digit), FText::AsNumber(Digit));
-		Grid->AddChildToUniformGrid(Button, Digit == 0 ? 3 : (Digit - 1) / 3, Digit == 0 ? 1 : (Digit - 1) % 3)->SetHorizontalAlignment(HAlign_Center);
+		Grid->AddChildToUniformGrid(Button, Digit == 0 ? 3 : (Digit - 1) / 3, Digit == 0 ? 1 : (Digit - 1) % 3)->SetHorizontalAlignment(HAlign_Fill);
 	}
 	EraseButton = MakeButton("EraseButton", LOCTEXT("KeypadErase", "Apagar"));
 	LeaveButton = MakeButton("LeaveButton", LOCTEXT("KeypadLeave", "Sair"));
-	Grid->AddChildToUniformGrid(EraseButton, 3, 0)->SetHorizontalAlignment(HAlign_Center);
-	Grid->AddChildToUniformGrid(LeaveButton, 3, 2)->SetHorizontalAlignment(HAlign_Center);
+	Grid->AddChildToUniformGrid(EraseButton, 3, 0)->SetHorizontalAlignment(HAlign_Fill);
+	Grid->AddChildToUniformGrid(LeaveButton, 3, 2)->SetHorizontalAlignment(HAlign_Fill);
 }
 
 void UJamKeypadWidget::NativeConstruct()

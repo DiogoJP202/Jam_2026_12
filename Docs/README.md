@@ -33,6 +33,7 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 |---|---|
 | WASD, mouse | Andar, olhar |
 | E | Interagir, avançar a abertura, fechar documento, jogar de novo no final |
+| Clique esquerdo | Avançar o texto durante a abertura |
 | Scroll | Trocar item (ou documento, no diário) |
 | Tab ou J | Abrir e fechar o diário |
 | Ctrl ou C | Agachar |

@@ -136,6 +136,7 @@ void AJamPlayerController::SetupInputComponent()
 	{
 		return;
 	}
+	InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &AJamPlayerController::HandleIntroClick).bConsumeInput = false;
 	if (InteractAction)
 	{
 		Input->BindAction(InteractAction, ETriggerEvent::Started, this, &AJamPlayerController::HandleInteract);
@@ -155,6 +156,14 @@ void AJamPlayerController::SetupInputComponent()
 	if (PauseAction)
 	{
 		Input->BindAction(PauseAction, ETriggerEvent::Started, this, &AJamPlayerController::HandlePause);
+	}
+}
+
+void AJamPlayerController::HandleIntroClick()
+{
+	if (Screen == EJamScreen::Intro)
+	{
+		AdvanceIntro(true);
 	}
 }
 

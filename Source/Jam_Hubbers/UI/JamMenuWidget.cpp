@@ -12,7 +12,7 @@
 void UJamMenuWidget::BuildDefaultLayout()
 {
 	UVerticalBox* Column = MakeColumn();
-	TitleText = MakeLabel(FText::GetEmpty(), 44, FLinearColor(0.92f, 0.92f, 0.88f));
+	TitleText = MakeLabel(FText::GetEmpty(), 52, FLinearColor(0.52f, 1.f, 0.91f));
 	Column->AddChildToVerticalBox(TitleText)->SetPadding(FMargin(0.f, 0.f, 0.f, 48.f));
 
 	PlayButton = MakeButton("PlayButton", LOCTEXT("MenuPlay", "Começar"));
@@ -22,11 +22,11 @@ void UJamMenuWidget::BuildDefaultLayout()
 	QuitButton = MakeButton("QuitButton", LOCTEXT("MenuQuit", "Sair"));
 	for (UButton* Button : GetButtons())
 	{
-		Column->AddChildToVerticalBox(Button)->SetPadding(FMargin(0.f, 6.f));
+		Column->AddChildToVerticalBox(Button)->SetPadding(FMargin(0.f, 4.f));
 	}
 
 	UTextBlock* Help = MakeLabel(LOCTEXT("MenuHelp",
-		"WASD andar    Mouse olhar    E interagir    Scroll trocar item\nTab diário    Ctrl agachar    Esc pausar"), 13, FLinearColor(0.55f, 0.55f, 0.52f));
+		"WASD andar    Mouse olhar    E interagir    Scroll trocar item\nTab diário    Ctrl agachar    Esc pausar"), 15, FLinearColor(0.72f, 0.83f, 0.88f));
 	Column->AddChildToVerticalBox(Help)->SetPadding(FMargin(0.f, 56.f, 0.f, 0.f));
 }
 
