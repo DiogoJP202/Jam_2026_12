@@ -9,7 +9,7 @@ public class Jam_Hubbers : ModuleRules
 
 		PublicDependencyModuleNames.AddRange(new string[]
 		{
-			"Core", "CoreUObject", "Engine", "InputCore", "EnhancedInput",
+			"Core", "CoreUObject", "ApplicationCore", "Engine", "InputCore", "EnhancedInput",
 			"GameplayTags", "DeveloperSettings", "UMG", "Slate", "SlateCore"
 		});
 	}
