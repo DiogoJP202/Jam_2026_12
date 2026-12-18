@@ -1,0 +1,15 @@
+# Saídas e caches da Unreal
+/Binaries/
+/Builds/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Build/**/FileOpenOrder/
+
+# Arquivos gerados pelo Visual Studio
+/.vs/
+*.sln
+
+# Cache do Python e pasta antiga do Diversion
+__pycache__/
+/.diversion/

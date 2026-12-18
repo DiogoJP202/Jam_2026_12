@@ -41,6 +41,14 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 | Mouse, ou setas e Enter | Escolher nos menus, na porta e no teclado do cofre |
 | 0 a 9, Backspace | Digitar e apagar a senha do cofre |
 
+## Testar uma build e enviar arte
+
+No Windows, baixe o ZIP da build que o Diogo compartilhar no Drive, extraia a pasta inteira e abra `Windows/Jam_Hubbers.exe`. O playtest usa a build empacotada. Git, Git LFS e Unreal Editor são dispensáveis nessa etapa. Se o Windows apontar falta de componentes, rode o instalador em `Windows/Engine/Extras/Redist/en-us`, quando incluído no pacote.
+
+Jogue até o cofre. Envie ao Diogo a versão testada, o que aconteceu e como repetir o problema. Uma captura ajuda a identificar a época e o objeto. O roteiro completo fica em [TESTING.md](TESTING.md).
+
+Envie cada modelo em FBX, as texturas em PNG separado e o áudio em WAV pelo canal combinado com o Diogo. Use os nomes por época, as medidas em centímetros e o pivô de [ASSETS.md](ASSETS.md). Nas revisões, mantenha o nome do arquivo. O Diogo importa e testa as peças no projeto.
+
 ## Equipe
 
 - **Diogo (Tonny):** programação, UI, integração de assets, builds e publicação no Google Drive.
