@@ -24,6 +24,8 @@ protected:
 
 private:
 	void Advance();
+	/** Responde as telas de escolha de epoca e de senha. Retorna true se havia uma aberta. */
+	bool AnswerScreen();
 	/** Percorre o roteiro de menus da passagem atual. Retorna false quando ele termina. */
 	bool AdvanceMenus();
 	void Fail(const FString& Reason);
@@ -51,6 +53,9 @@ private:
 	FVector KeyCheckLocation = FVector::ZeroVector;
 	FKey HeldKey;
 	FKey TypedKey;
+	/** Digitadas uma por passo. */
+	TArray<FKey> PendingKeys;
+	int32 CodeTries = 0;
 	double StepStartTime = 0.0;
 	/** Relogio proprio: os timers do mundo param na pausa. */
 	FTSTicker::FDelegateHandle Ticker;

@@ -12,6 +12,8 @@
 #include "InputAction.h"
 #include "InputMappingContext.h"
 #include "Interaction/InteractionComponent.h"
+#include "Interaction/JamObjects.h"
+#include "JamSettings.h"
 #include "Kismet/GameplayStatics.h"
 #include "Misc/CommandLine.h"
 #include "Systems/InventorySubsystem.h"
@@ -20,6 +22,7 @@
 #include "Systems/TimelineSubsystem.h"
 #include "Testing/JamSmokeTest.h"
 #include "TimerManager.h"
+#include "UI/JamChoiceWidgets.h"
 #include "UI/JamHUDWidget.h"
 #include "UI/JamMenuWidget.h"
 
@@ -34,6 +37,8 @@ AJamPlayerController::AJamPlayerController()
 	Interaction = CreateDefaultSubobject<UInteractionComponent>(TEXT("Interaction"));
 	HUDClass = UJamHUDWidget::StaticClass();
 	MenuClass = UJamMenuWidget::StaticClass();
+	TravelClass = UJamTravelWidget::StaticClass();
+	KeypadClass = UJamKeypadWidget::StaticClass();
 }
 
 void AJamPlayerController::BeginPlay()
@@ -56,6 +61,7 @@ void AJamPlayerController::BeginPlay()
 	UTimelineSubsystem* Timeline = Game->GetSubsystem<UTimelineSubsystem>();
 	Game->GetSubsystem<UJournalSubsystem>()->OnDocumentOpened.AddDynamic(this, &AJamPlayerController::HandleDocumentOpened);
 	Game->GetSubsystem<UProgressSubsystem>()->OnFactAdded.AddDynamic(this, &AJamPlayerController::HandleFactAdded);
+	Interaction->OnFeedback.AddDynamic(this, &AJamPlayerController::HandleFeedback);
 	Timeline->OnTransitionStarted.AddDynamic(this, &AJamPlayerController::HandlePeriodEvent);
 	Timeline->OnTransitionFinished.AddDynamic(this, &AJamPlayerController::HandlePeriodEvent);
 
@@ -63,13 +69,17 @@ void AJamPlayerController::BeginPlay()
 	{
 		CreateWidget<UUserWidget>(this, HUDClass)->AddToViewport();
 	}
-	if (MenuClass)
+	for (const TSubclassOf<UJamButtonWidget>& WidgetClass : { MenuClass, TravelClass, KeypadClass })
 	{
-		Menu = CreateWidget<UJamMenuWidget>(this, MenuClass);
-		Menu->AddToViewport(10);
+		if (WidgetClass)
+		{
+			UJamButtonWidget* Widget = CreateWidget<UJamButtonWidget>(this, WidgetClass);
+			Widget->AddToViewport(10);
+			ButtonScreens.Add(Widget);
+		}
 	}
 	Timeline->StartInWorld();
-	ShowScreen(Menu && !GetWorld()->URL.HasOption(SkipMenuOption) ? EJamScreen::MainMenu : EJamScreen::Gameplay);
+	ShowScreen(MenuClass && !GetWorld()->URL.HasOption(SkipMenuOption) ? EJamScreen::MainMenu : EJamScreen::Gameplay);
 
 #if !UE_BUILD_SHIPPING
 	if (FParse::Param(FCommandLine::Get(), TEXT("JamSmoke")))
@@ -158,6 +168,10 @@ void AJamPlayerController::HandleInteract()
 	{
 		RestartRun();
 	}
+	else if (Screen == EJamScreen::Intro)
+	{
+		AdvanceIntro(true);
+	}
 	else if (Screen == EJamScreen::Document || Screen == EJamScreen::Journal)
 	{
 		CloseScreen();
@@ -201,7 +215,7 @@ void AJamPlayerController::HandlePause()
 	{
 	case EJamScreen::Gameplay:
 		// Durante a viagem, pausar congelaria a tela preta.
-		if (Menu && !GetGameInstance()->GetSubsystem<UTimelineSubsystem>()->IsTransitioning())
+		if (MenuClass && !GetGameInstance()->GetSubsystem<UTimelineSubsystem>()->IsTransitioning())
 		{
 			ShowScreen(EJamScreen::Paused);
 		}
@@ -209,6 +223,9 @@ void AJamPlayerController::HandlePause()
 	case EJamScreen::Paused:
 	case EJamScreen::Document:
 	case EJamScreen::Journal:
+	case EJamScreen::Intro:
+	case EJamScreen::Travel:
+	case EJamScreen::Keypad:
 		CloseScreen();
 		break;
 	case EJamScreen::Completed:
@@ -233,6 +250,16 @@ void AJamPlayerController::HandleCrouch()
 	else
 	{
 		MyCharacter->Crouch();
+	}
+}
+
+void AJamPlayerController::HandleFeedback(FJamInteractionResult Result)
+{
+	if (Result.OpenScreen != EJamScreen::Gameplay)
+	{
+		// Abrir a tela solta o foco: guarda o alvo antes.
+		KeypadTarget = Cast<ASafeInteractable>(Interaction->GetFocusedActor());
+		ShowScreen(Result.OpenScreen);
 	}
 }
 
@@ -262,6 +289,58 @@ void AJamPlayerController::CloseScreen()
 	ShowScreen(EJamScreen::Gameplay);
 }
 
+void AJamPlayerController::StartRun()
+{
+	IntroLinesShown = 0;
+	AdvanceIntro(true);
+}
+
+void AJamPlayerController::AdvanceIntro(bool bByPlayer)
+{
+	const UJamSettings* Settings = GetDefault<UJamSettings>();
+	if (IntroLinesShown < Settings->IntroLines.Num())
+	{
+		++IntroLinesShown;
+		ShowScreen(EJamScreen::Intro);
+		GetWorldTimerManager().SetTimer(IntroTimer, FTimerDelegate::CreateWeakLambda(this, [this]
+		{
+			AdvanceIntro(false);
+		}), Settings->IntroPauseSeconds, false);
+	}
+	else if (bByPlayer)
+	{
+		CloseScreen();
+	}
+}
+
+FText AJamPlayerController::GetIntroText() const
+{
+	const TArray<FText>& Lines = GetDefault<UJamSettings>()->IntroLines;
+	return FText::Join(INVTEXT("\n\n"), TArray<FText>(Lines.GetData(), FMath::Min(IntroLinesShown, Lines.Num())));
+}
+
+void AJamPlayerController::TravelTo(EJamPeriod Period)
+{
+	CloseScreen();
+	GetGameInstance()->GetSubsystem<UTimelineSubsystem>()->RequestTransition(Period);
+}
+
+bool AJamPlayerController::SubmitCode(const FString& Entered)
+{
+	const FJamInteractionResult Result = KeypadTarget.IsValid() ? KeypadTarget->SubmitCode(Entered) : FJamInteractionResult();
+	if (Result.bSuccess)
+	{
+		CloseScreen();
+		Interaction->OnFeedback.Broadcast(Result);
+	}
+	return Result.bSuccess;
+}
+
+int32 AJamPlayerController::GetCodeLength() const
+{
+	return KeypadTarget.IsValid() ? KeypadTarget->Code.Len() : 0;
+}
+
 void AJamPlayerController::RestartRun()
 {
 	OpenRun(SkipMenuOption);
@@ -284,23 +363,32 @@ void AJamPlayerController::ShowScreen(EJamScreen NewScreen, UDocumentDefinition*
 	ShownDocument = Document;
 	UpdateInputLock();
 
-	const bool bMenu = Screen == EJamScreen::MainMenu || Screen == EJamScreen::Paused;
-	if (Menu)
+	if (Screen != EJamScreen::Intro)
 	{
-		Menu->ShowFor(Screen);
+		GetWorldTimerManager().ClearTimer(IntroTimer);
 	}
-	if (bMenu)
+
+	TSharedPtr<SWidget> Focus;
+	for (UJamButtonWidget* Widget : ButtonScreens)
+	{
+		Widget->ShowFor(Screen);
+		if (const TSharedPtr<SWidget> Button = Widget->GetInitialFocus())
+		{
+			Focus = Button;
+		}
+	}
+	if (Focus)
 	{
 		FInputModeGameAndUI Mode;
 		Mode.SetHideCursorDuringCapture(false);
-		Mode.SetWidgetToFocus(Menu->GetInitialFocus());
+		Mode.SetWidgetToFocus(Focus);
 		SetInputMode(Mode);
 	}
 	else
 	{
 		SetInputMode(FInputModeGameOnly());
 	}
-	SetShowMouseCursor(bMenu);
+	SetShowMouseCursor(Focus.IsValid());
 	SetPause(Screen == EJamScreen::Paused);
 	OnScreenChanged.Broadcast(Screen);
 }

@@ -37,10 +37,14 @@ namespace
 		{ TEXT("Slice.Door"), TEXT("Period.Devastation"), EJamPeriod::Devastation },
 		{ TEXT("Slice.Fuse"), TEXT("Item.Teste.Fusivel"), EJamPeriod::Devastation },
 		{ TEXT("Slice.Door"), TEXT("Period.Recovery"), EJamPeriod::Recovery },
+		// O cofre existe nas tres epocas, e o estado e um so.
+		{ TEXT("Slice.Safe"), nullptr, EJamPeriod::Recovery },
 		{ TEXT("Slice.Door"), TEXT("Period.Cyberpunk"), EJamPeriod::Cyberpunk },
 		{ TEXT("Slice.Panel"), TEXT("Puzzle.Teste.Painel"), EJamPeriod::Cyberpunk },
-		{ TEXT("Slice.Safe"), TEXT("Game.Completed"), EJamPeriod::Cyberpunk },
-	};
+		{ TEXT("Slice.Door"), TEXT("Period.Recovery"), EJamPeriod::Recovery },
+		// So existe porque o painel foi ligado em outra epoca.
+		{ TEXT("Slice.Code"), TEXT("Doc.Teste.Codigo"), EJamPeriod::Recovery },
+		{ TEXT("Slice.Safe"), TEXT("Game.Completed"), EJamPeriod::Recovery },	};
 
 	/** Teclas conferidas antes da slice, na ordem: diario abre, fecha, agacha, levanta, anda. */
 	const TArray<FKey>& GetKeyChecks()
@@ -54,6 +58,7 @@ namespace
 		/** Tela esperada antes de apertar a tecla. */
 		EJamScreen Screen;
 		FKey Key;
+		/** Imagem tirada ja com o efeito da tecla. */
 		const TCHAR* Shot = nullptr;
 	};
 
@@ -64,6 +69,10 @@ namespace
 		{
 			{
 				{ EJamScreen::MainMenu, EKeys::Enter, TEXT("Menu") },
+				{ EJamScreen::Intro, EKeys::E },
+				{ EJamScreen::Intro, EKeys::E },
+				{ EJamScreen::Intro, EKeys::E, TEXT("Abertura") },
+				{ EJamScreen::Intro, EKeys::E },
 				{ EJamScreen::Gameplay, EKeys::Escape },
 				{ EJamScreen::Paused, EKeys::Escape, TEXT("Pausa") },
 				{ EJamScreen::Gameplay, EKeys::Escape },
@@ -202,6 +211,17 @@ void UJamSmokeTest::Advance()
 	{
 		return;
 	}
+	if (!PendingKeys.IsEmpty())
+	{
+		const FKey Key = PendingKeys[0];
+		PendingKeys.RemoveAt(0);
+		TypeKey(Key);
+		return;
+	}
+	if (AnswerScreen())
+	{
+		return;
+	}
 	if (Pass > 0 && MenuStep == 0)
 	{
 		const bool bClean = Progress->GetFacts().Num() == 1
@@ -324,10 +344,64 @@ void UJamSmokeTest::Advance()
 		Fail(FString::Printf(TEXT("%s: fato ou epoca inesperados"), Current.Target));
 		return;
 	}
+	const bool bPanelOn = Progress->HasFact(FGameplayTag::RequestGameplayTag(TEXT("Puzzle.Teste.Painel"), false));
+	for (TActorIterator<AActor> It(GetWorld()); It; ++It)
+	{
+		if (It->ActorHasTag(TEXT("Slice.Code")) && It->IsHidden() == bPanelOn)
+		{
+			Fail(TEXT("o bilhete com a senha so deve aparecer depois do painel"));
+			return;
+		}
+	}
+	const UInventorySubsystem* Inventory = Game->GetSubsystem<UInventorySubsystem>();
+	if (bPanelOn && !Inventory->IsUsed(Inventory->GetSelectedItem()))
+	{
+		Fail(TEXT("o item usado deveria continuar no inventario, com o X"));
+		return;
+	}
 	UE_LOG(LogJam, Display, TEXT("JAMSMOKE passo %d ok: %s"), Step, Current.Target);
 	++Step;
 	AimTicks = 0;
 	StepStartTime = FPlatformTime::Seconds();
+}
+
+bool UJamSmokeTest::AnswerScreen()
+{
+	const EJamScreen Screen = GetPlayer()->GetScreen();
+	if (Screen == EJamScreen::Travel)
+	{
+		const TArray<EJamPeriod> Destinations = GetWorld()->GetGameInstance()->GetSubsystem<UTimelineSubsystem>()->GetDestinations();
+		const int32 Index = Destinations.Find(Steps[Step].ExpectedPeriod);
+		if (Index == INDEX_NONE)
+		{
+			Fail(TEXT("a porta nao oferece a epoca esperada"));
+			return true;
+		}
+		Screenshot(TEXT("Viagem"));
+		PendingKeys.Init(EKeys::Down, Index);
+		PendingKeys.Add(EKeys::Enter);
+		return true;
+	}
+	if (Screen == EJamScreen::Keypad)
+	{
+		Screenshot(CodeTries == 0 ? TEXT("Teclado") : TEXT("TecladoErro"));
+		if (CodeTries == 0)
+		{
+			// Errada de proposito. O primeiro digito sai do botao em foco; os outros, do teclado.
+			PendingKeys = { EKeys::Enter, EKeys::Two, EKeys::Three, EKeys::Four };
+		}
+		else if (CodeTries == 1)
+		{
+			PendingKeys = { EKeys::Four, EKeys::NumPadZero, EKeys::Nine, EKeys::BackSpace, EKeys::Seven, EKeys::One };
+		}
+		else
+		{
+			Fail(TEXT("o cofre recusou a senha certa"));
+		}
+		++CodeTries;
+		return true;
+	}
+	return false;
 }
 
 bool UJamSmokeTest::AdvanceMenus()

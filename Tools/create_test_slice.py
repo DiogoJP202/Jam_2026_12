@@ -8,6 +8,7 @@ EAL = unreal.EditorAssetLibrary
 TOOLS = unreal.AssetToolsHelpers.get_asset_tools()
 ROOT = "/Game/Jam"
 CUBE = "/Engine/BasicShapes/Cube"
+TEST_CODE = "4071"
 
 
 def create(path, asset_class, factory):
@@ -41,10 +42,19 @@ def configure(target, **values):
 
 # --- Dados
 
-def make_data():
-    def data(path, cls):
-        return create(path, cls, configure(unreal.DataAssetFactory(), data_asset_class=cls))
+def data(path, cls):
+    return create(path, cls, configure(unreal.DataAssetFactory(), data_asset_class=cls))
 
+
+def make_code_document():
+    return configure(
+        data(ROOT + "/Data/Documents/DA_Doc_TesteCodigo", unreal.DocumentDefinition),
+        document_tag=tag("Doc.Teste.Codigo"), title="Documento de teste",
+        body="Senha provisória do cofre: %s" % TEST_CODE,
+        period=unreal.JamPeriod.RECOVERY, sort_order=20)
+
+
+def make_data():
     fuse = configure(
         data(ROOT + "/Data/Items/DA_Item_TesteFusivel", unreal.ItemDefinition),
         item_tag=tag("Item.Teste.Fusivel"), display_name="Fusível",
@@ -55,7 +65,7 @@ def make_data():
         body="O cofre perdeu energia na noite do colapso.\n\n"
              "Se a porta se abrir para o outro lado, procure um fusível sobre a mesa.",
         period=unreal.JamPeriod.CYBERPUNK, sort_order=10)
-    return fuse, note
+    return fuse, note, make_code_document()
 
 
 # --- Input e Blueprints
@@ -168,6 +178,42 @@ def door(material):
     interactive(unreal.TimeDoor, "Porta_Entrada", "Slice.Door", (-275, -230, 105), (20, 100, 210), 0, material)
 
 
+def safe(material):
+    """O mesmo cofre nas tres epocas: compartilham o fato Game.SafeOpened."""
+    actor = interactive(unreal.SafeInteractable, "Teste_Cofre", "Slice.Safe", (217, 15, 101), (50, 50, 50), 180,
+                        material, success_message="O cofre se abriu.", code=TEST_CODE,
+                        fail_message="Sem energia. O cofre continua trancado.")
+    condition = unreal.JamCondition()
+    condition.set_editor_property("required_facts", tags("Puzzle.Teste.Painel"))
+    actor.set_editor_property("condition", condition)
+    hinge, lid = actor.get_editor_property("hinge"), actor.get_editor_property("door_mesh")
+    hinge.set_relative_location(unreal.Vector(50, -50, 0), False, False)
+    dress(lid, make_material("MI_Teste_Tampa", (0.5, 0.5, 0.5, 1)))
+    lid.set_relative_location(unreal.Vector(5, 50, 0), False, False)
+    lid.set_relative_scale3d(unreal.Vector(0.1, 1, 1))
+
+
+def visible_when(actor, *facts):
+    """Adiciona o Fact Visibility: o ator so existe depois destes fatos."""
+    system = unreal.get_engine_subsystem(unreal.SubobjectDataSubsystem)
+    library = unreal.SubobjectDataBlueprintFunctionLibrary
+    root = system.k2_gather_subobject_data_for_instance(actor)[0]
+    handle, reason = system.add_new_subobject(
+        unreal.AddNewSubobjectParams(parent_handle=root, new_class=unreal.FactVisibilityComponent))
+    if not library.is_handle_valid(handle):
+        raise RuntimeError("Componente nao criado: %s" % reason)
+    component = actor.get_component_by_class(unreal.FactVisibilityComponent)
+    condition = unreal.JamCondition()
+    condition.set_editor_property("required_facts", tags(*facts))
+    component.set_editor_property("visible_when", condition)
+
+
+def code_note(document, material):
+    note = interactive(unreal.DocumentPickup, "Teste_Codigo", "Slice.Code", (110, 505, 62), (20, 30, 3), -90,
+                       material, document=document)
+    visible_when(note, "Puzzle.Teste.Painel")
+
+
 def room(title, light_color, intensity, wall, prop, view):
     """Quarto de 11 x 5,7 x 3 m, igual nas tres epocas. Medidas em Docs/LEVEL_LAYOUT.md.
 
@@ -210,7 +256,7 @@ def room(title, light_color, intensity, wall, prop, view):
     configure(sign.text_render, text=title, world_size=50.0,
               horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER)
 
-def make_maps(fuse, note):
+def make_maps(fuse, note, code):
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
     window = make_window_material()
     special = make_material("MI_Teste_Interativo", (0.9, 0.55, 0.05, 1))
@@ -229,17 +275,7 @@ def make_maps(fuse, note):
     interactive(unreal.PuzzleInteractable, "Teste_Painel", "Slice.Panel", (-277, 60, 150), (15, 60, 60), 0,
                 special, prompt="Examinar painel", required_item=fuse, solved_fact=tag("Puzzle.Teste.Painel"),
                 fail_message="Falta um fusível.", success_message="O painel ligou. Algo destravou no cofre.")
-    safe = interactive(unreal.SafeInteractable, "Teste_Cofre", "Slice.Safe", (217, 15, 101), (50, 50, 50), 180,
-                       special, success_message="O cofre se abriu.",
-                       fail_message="Sem energia. O cofre continua trancado.")
-    condition = unreal.JamCondition()
-    condition.set_editor_property("required_facts", tags("Puzzle.Teste.Painel"))
-    safe.set_editor_property("condition", condition)
-    hinge, lid = safe.get_editor_property("hinge"), safe.get_editor_property("door_mesh")
-    hinge.set_relative_location(unreal.Vector(50, -50, 0), False, False)
-    dress(lid, make_material("MI_Teste_Tampa", (0.5, 0.5, 0.5, 1)))
-    lid.set_relative_location(unreal.Vector(5, 50, 0), False, False)
-    lid.set_relative_scale3d(unreal.Vector(0.1, 1, 1))
+    safe(special)
     door(special)
     levels.save_current_level()
 
@@ -251,6 +287,7 @@ def make_maps(fuse, note):
     interactive(unreal.ItemPickup, "Teste_Fusivel", "Slice.Fuse", (200, 100, 86), (15, 15, 20), 180,
                 special, item=fuse, success_message="Você pegou o fusível.",
                 granted_facts=tags("Period.Recovery"))
+    safe(special)
     door(special)
     levels.save_current_level()
 
@@ -259,6 +296,8 @@ def make_maps(fuse, note):
          make_material("MI_Teste_RecupParede", (0.3, 0.4, 0.25, 1)),
          make_material("MI_Teste_RecupObjeto", (0.08, 0.3, 0.08, 1)),
          make_material("MI_Teste_RecupJanela", (0.35, 0.65, 0.9, 1), window))
+    code_note(code, special)
+    safe(special)
     door(special)
     levels.save_current_level()
 
@@ -278,9 +317,9 @@ def make_maps(fuse, note):
 def main():
     if EAL.does_asset_exist(ROOT + "/Maps/L_Hotel_Persistent") or EAL.does_asset_exist(ROOT + "/Maps/L_Cyberpunk"):
         raise RuntimeError("Os mapas ja existem em /Game/Jam/Maps; nada foi alterado.")
-    fuse, note = make_data()
+    fuse, note, code = make_data()
     make_blueprints(*make_input())
-    make_maps(fuse, note)
+    make_maps(fuse, note, code)
     EAL.save_directory(ROOT, only_if_is_dirty=False, recursive=True)
     print("JAM SLICE OK")
 

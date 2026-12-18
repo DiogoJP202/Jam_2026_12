@@ -37,6 +37,19 @@ bool UTimelineSubsystem::IsPeriodUnlocked(EJamPeriod Period) const
 	return GetGameInstance()->GetSubsystem<UProgressSubsystem>()->HasFact(JamTags::ForPeriod(Period));
 }
 
+TArray<EJamPeriod> UTimelineSubsystem::GetDestinations() const
+{
+	TArray<EJamPeriod> Result;
+	for (const EJamPeriod Period : AllPeriods)
+	{
+		if (Period != CurrentPeriod && IsPeriodUnlocked(Period))
+		{
+			Result.Add(Period);
+		}
+	}
+	return Result;
+}
+
 void UTimelineSubsystem::UnlockPeriod(EJamPeriod Period)
 {
 	GetGameInstance()->GetSubsystem<UProgressSubsystem>()->AddFact(JamTags::ForPeriod(Period));

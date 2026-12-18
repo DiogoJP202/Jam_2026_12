@@ -14,6 +14,21 @@ enum class EJamPeriod : uint8
 	Recovery UMETA(DisplayName = "Recuperacao")
 };
 
+/** O que esta na tela. Define tambem o que as teclas fazem. */
+UENUM(BlueprintType)
+enum class EJamScreen : uint8
+{
+	Gameplay,
+	Document,
+	Journal,
+	Completed,
+	MainMenu,
+	Paused,
+	Intro,
+	Travel,
+	Keypad
+};
+
 /** Condicao sobre o progresso: todos os fatos exigidos e nenhum dos bloqueados. */
 USTRUCT(BlueprintType)
 struct FJamCondition
@@ -38,6 +53,10 @@ struct FJamInteractionResult
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Jam")
 	FText Message;
+
+	/** Tela que o objeto precisa para continuar (escolha de epoca, teclado). Gameplay: nenhuma. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Jam")
+	EJamScreen OpenScreen = EJamScreen::Gameplay;
 };
 
 /** Fatos usados pelo proprio codigo. Os de conteudo ficam em DefaultGameplayTags.ini. */

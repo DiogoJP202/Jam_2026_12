@@ -7,6 +7,7 @@
 #include "Engine/Engine.h"
 #include "Engine/GameInstance.h"
 #include "Engine/World.h"
+#include "Interaction/FactVisibilityComponent.h"
 #include "Interaction/JamObjects.h"
 #include "Systems/InventorySubsystem.h"
 #include "Systems/JournalSubsystem.h"
@@ -78,17 +79,14 @@ bool FJamInventoryTest::RunTest(const FString&)
 	T.Inventory->CycleSelection(-1);
 	TestTrue("Scroll volta", T.Inventory->GetSelectedItem() == C);
 
-	TestTrue("Consome item nao selecionado", T.Inventory->ConsumeItem(A));
-	TestTrue("Selecao continua no mesmo item", T.Inventory->GetSelectedItem() == C);
-	T.Inventory->ConsumeItem(C);
-	TestTrue("Selecao passa ao que sobrou", T.Inventory->GetSelectedItem() == B);
-	TestTrue("Item consumido consta como usado", T.Inventory->WasUsed(C));
-	TestFalse("Item usado nao volta", T.Inventory->AddItem(C));
-	T.Inventory->ConsumeItem(B);
-	TestNull("Inventario vazio nao tem selecao", T.Inventory->GetSelectedItem());
+	TestTrue("Marca item sem utilidade", T.Inventory->MarkUsed(A));
+	TestTrue("Item usado continua no inventario", T.Inventory->HasItem(A) && T.Inventory->IsUsed(A));
+	TestEqual("Nenhum item sai da lista", T.Inventory->GetItems().Num(), 3);
+	TestTrue("Marcar nao muda a selecao", T.Inventory->GetSelectedItem() == C);
+	TestFalse("Nao marca duas vezes", T.Inventory->MarkUsed(A));
+	TestFalse("Outro item nao fica marcado", T.Inventory->IsUsed(B));
 	return true;
 }
-
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJamProgressTest, "Jam.Progressao", JamTestFlags)
 bool FJamProgressTest::RunTest(const FString&)
 {
@@ -161,9 +159,55 @@ bool FJamPuzzleTest::RunTest(const FString&)
 	T.Inventory->CycleSelection(1);
 	TestTrue("Com tudo, resolve", IJamInteractable::Execute_Interact(Puzzle).bSuccess);
 	TestTrue("Concede os fatos", T.Progress->HasFact(JamTags::Period_Devastation));
-	TestTrue("Consome o item", T.Inventory->WasUsed(Key));
+	TestTrue("Marca o item e o mantem", T.Inventory->IsUsed(Key) && T.Inventory->HasItem(Key));
 	TestFalse("Nao resolve duas vezes", IJamInteractable::Execute_Interact(Puzzle).bSuccess);
 	TestFalse("Sai da mira depois de resolvido", IJamInteractable::Execute_IsInteractionEnabled(Puzzle));
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJamSafeTest, "Jam.Cofre", JamTestFlags)
+bool FJamSafeTest::RunTest(const FString&)
+{
+	FJamTestGame T;
+	// Dois cofres: o mesmo, visto em epocas diferentes.
+	ASafeInteractable* Safes[2];
+	for (ASafeInteractable*& Safe : Safes)
+	{
+		Safe = T.World->SpawnActorDeferred<ASafeInteractable>(ASafeInteractable::StaticClass(), FTransform::Identity);
+		Safe->Code = TEXT("4071");
+		Safe->Condition.RequiredFacts.AddTag(JamTags::Period_Recovery);
+		Safe->FinishSpawning(FTransform::Identity);
+	}
+
+	TestTrue("Sem a condicao, nao pede senha", IJamInteractable::Execute_Interact(Safes[0]).OpenScreen == EJamScreen::Gameplay);
+	TestFalse("Senha certa sem a condicao nao abre", Safes[0]->SubmitCode(TEXT("4071")).bSuccess);
+	T.Progress->AddFact(JamTags::Period_Recovery);
+	const FJamInteractionResult Result = IJamInteractable::Execute_Interact(Safes[0]);
+	TestTrue("Com a condicao, pede senha", Result.OpenScreen == EJamScreen::Keypad && !Result.bSuccess);
+	TestFalse("Senha errada nao abre", Safes[0]->SubmitCode(TEXT("1234")).bSuccess);
+	TestFalse("Continua fechado", T.Progress->HasFact(JamTags::Game_SafeOpened));
+	TestTrue("Senha certa abre", Safes[0]->SubmitCode(TEXT("4071")).bSuccess);
+	TestTrue("Conclui o jogo", T.Progress->HasFact(JamTags::Game_Completed));
+	TestTrue("Aberto tambem na outra epoca", Safes[1]->IsSolved());
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJamVisibilityTest, "Jam.Visibilidade", JamTestFlags)
+bool FJamVisibilityTest::RunTest(const FString&)
+{
+	FJamTestGame T;
+	AActor* Prop = T.World->SpawnActor<AActor>();
+	UFactVisibilityComponent* Visibility = NewObject<UFactVisibilityComponent>(Prop);
+	Visibility->VisibleWhen.RequiredFacts.AddTag(JamTags::Period_Recovery);
+	Visibility->VisibleWhen.BlockedFacts.AddTag(JamTags::Game_Completed);
+	Visibility->RegisterComponent();
+	Prop->DispatchBeginPlay();
+
+	TestTrue("Escondido antes do fato", Prop->IsHidden());
+	T.Progress->AddFact(JamTags::Period_Recovery);
+	TestFalse("Aparece com o fato", Prop->IsHidden());
+	T.Progress->AddFact(JamTags::Game_Completed);
+	TestTrue("Some com o fato bloqueador", Prop->IsHidden());
 	return true;
 }
 
@@ -171,8 +215,13 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FJamTimelineTest, "Jam.Epocas", JamTestFlags)
 bool FJamTimelineTest::RunTest(const FString&)
 {
 	FJamTestGame T;
+	ATimeDoor* Door = T.World->SpawnActor<ATimeDoor>();
+	TestTrue("Sem epoca conhecida, a porta nao oferece escolha", IJamInteractable::Execute_Interact(Door).OpenScreen == EJamScreen::Gameplay);
 	TestFalse("Epoca bloqueada recusa", T.Timeline->RequestTransition(EJamPeriod::Devastation));
+	T.Timeline->UnlockPeriod(EJamPeriod::Cyberpunk);
 	T.Timeline->UnlockPeriod(EJamPeriod::Devastation);
+	TestTrue("Com epoca conhecida, a porta abre a escolha", IJamInteractable::Execute_Interact(Door).OpenScreen == EJamScreen::Travel);
+	TestTrue("So oferece as conhecidas, menos a atual", T.Timeline->GetDestinations() == TArray<EJamPeriod>{ EJamPeriod::Devastation });
 	TestFalse("Epoca atual recusa", T.Timeline->RequestTransition(EJamPeriod::Cyberpunk));
 	TestTrue("Epoca desbloqueada aceita", T.Timeline->RequestTransition(EJamPeriod::Devastation));
 	T.Timeline->UnlockPeriod(EJamPeriod::Recovery);

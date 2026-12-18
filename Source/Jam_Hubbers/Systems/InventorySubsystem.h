@@ -8,7 +8,7 @@ class UItemDefinition;
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FJamInventoryChanged);
 
-/** Itens carregados, item selecionado e itens ja usados. */
+/** Itens carregados e item selecionado. Item sem mais utilidade continua na lista, marcado como usado. */
 UCLASS()
 class JAM_HUBBERS_API UInventorySubsystem : public UGameInstanceSubsystem
 {
@@ -17,19 +17,19 @@ class JAM_HUBBERS_API UInventorySubsystem : public UGameInstanceSubsystem
 public:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 
-	/** Adiciona e seleciona. Retorna false se for nulo, repetido ou ja usado. */
+	/** Adiciona e seleciona. Retorna false se for nulo ou repetido. */
 	UFUNCTION(BlueprintCallable, Category = "Jam|Inventario")
 	bool AddItem(UItemDefinition* Item);
 
-	/** Remove do inventario e marca como usado. */
+	/** O item nao tem mais utilidade: ganha o X no HUD. */
 	UFUNCTION(BlueprintCallable, Category = "Jam|Inventario")
-	bool ConsumeItem(UItemDefinition* Item);
+	bool MarkUsed(UItemDefinition* Item);
 
 	UFUNCTION(BlueprintPure, Category = "Jam|Inventario")
 	bool HasItem(const UItemDefinition* Item) const { return Items.Contains(Item); }
 
 	UFUNCTION(BlueprintPure, Category = "Jam|Inventario")
-	bool WasUsed(const UItemDefinition* Item) const { return UsedItems.Contains(Item); }
+	bool IsUsed(const UItemDefinition* Item) const { return UsedItems.Contains(Item); }
 
 	/** Direction > 0 avanca, < 0 volta. Da a volta nas pontas. */
 	UFUNCTION(BlueprintCallable, Category = "Jam|Inventario")

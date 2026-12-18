@@ -11,7 +11,7 @@ void UInventorySubsystem::Initialize(FSubsystemCollectionBase& Collection)
 
 bool UInventorySubsystem::AddItem(UItemDefinition* Item)
 {
-	if (!Item || Items.Contains(Item) || UsedItems.Contains(Item))
+	if (!Item || Items.Contains(Item))
 	{
 		return false;
 	}
@@ -20,22 +20,13 @@ bool UInventorySubsystem::AddItem(UItemDefinition* Item)
 	return true;
 }
 
-bool UInventorySubsystem::ConsumeItem(UItemDefinition* Item)
+bool UInventorySubsystem::MarkUsed(UItemDefinition* Item)
 {
-	const int32 Index = Items.Find(Item);
-	if (Index == INDEX_NONE)
+	if (!Items.Contains(Item) || UsedItems.Contains(Item))
 	{
 		return false;
 	}
-	Items.RemoveAt(Index);
 	UsedItems.Add(Item);
-
-	// Mantem a selecao no mesmo item quando outro e removido.
-	if (Index < SelectedIndex)
-	{
-		--SelectedIndex;
-	}
-	SelectedIndex = FMath::Min(SelectedIndex, Items.Num() - 1);
 	OnInventoryChanged.Broadcast();
 	return true;
 }

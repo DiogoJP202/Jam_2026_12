@@ -9,7 +9,6 @@ class AJamPlayerController;
 class UImage;
 class UTextBlock;
 class UWidget;
-enum class EJamScreen : uint8;
 
 /**
  * HUD provisorio, montado em codigo. So le estado e escuta eventos.
@@ -36,8 +35,11 @@ protected:
 	TObjectPtr<UTextBlock> ItemText;
 	UPROPERTY(BlueprintReadOnly, Category = "Jam", meta = (BindWidgetOptional))
 	TObjectPtr<UImage> ItemIcon;
+	/** O X de item sem mais utilidade. */
+	UPROPERTY(BlueprintReadOnly, Category = "Jam", meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> ItemUsedMark;
 
-	/** Painel unico para leitura, diario e tela final. */
+	/** Painel unico para abertura, leitura, diario e tela final. */
 	UPROPERTY(BlueprintReadOnly, Category = "Jam", meta = (BindWidgetOptional))
 	TObjectPtr<UWidget> Panel;
 	UPROPERTY(BlueprintReadOnly, Category = "Jam", meta = (BindWidgetOptional))

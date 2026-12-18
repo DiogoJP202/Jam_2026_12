@@ -31,6 +31,10 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Jam|Epocas")
 	bool IsPeriodUnlocked(EJamPeriod Period) const;
 
+	/** Epocas para onde da para viajar agora: conhecidas, menos a atual. */
+	UFUNCTION(BlueprintPure, Category = "Jam|Epocas")
+	TArray<EJamPeriod> GetDestinations() const;
+
 	UFUNCTION(BlueprintCallable, Category = "Jam|Epocas")
 	void UnlockPeriod(EJamPeriod Period);
 

@@ -40,8 +40,9 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Condicoes")
 	TObjectPtr<UItemDefinition> RequiredItem;
 
+	/** Este e o ultimo uso do item: ele continua no inventario, marcado com X. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Condicoes")
-	bool bConsumeItem = true;
+	bool bLastItemUse = true;
 
 	/** Fato que marca este objeto como resolvido. Deve ser unico. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Resultado")
@@ -71,7 +72,7 @@ protected:
 	/** Fato efetivo de resolvido; itens e documentos usam a propria tag. */
 	virtual FGameplayTag GetSolvedFact() const { return SolvedFact; }
 
-	/** Acao da subclasse, com as condicoes ja satisfeitas. False: falhou, nada e gravado. */
+	/** Acao da subclasse, com as condicoes ja satisfeitas. False: falhou ou pediu uma tela (OpenScreen); nada e gravado. */
 	virtual bool Execute(FJamInteractionResult& Result) { return true; }
 
 	/** Ajusta o visual para resolvido. */

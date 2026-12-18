@@ -3,6 +3,8 @@
 #include "Components/Border.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/HorizontalBox.h"
+#include "Components/HorizontalBoxSlot.h"
 #include "Components/Image.h"
 #include "Components/TextBlock.h"
 #include "Components/VerticalBox.h"
@@ -92,7 +94,15 @@ void UJamHUDWidget::BuildDefaultLayout()
 	Place(Canvas, MessageText, FVector2D(0.5, 0.82), Center, FVector2D::ZeroVector);
 
 	ItemText = MakeText(WidgetTree, 18, White);
-	Place(Canvas, ItemText, FVector2D(1.0, 1.0), FVector2D(1.0, 1.0), FVector2D(-40, -36));
+	UTextBlock* UsedMark = MakeText(WidgetTree, 24, FLinearColor(0.9f, 0.1f, 0.08f));
+	UsedMark->SetText(INVTEXT("X"));
+	ItemUsedMark = UsedMark;
+	UHorizontalBox* ItemRow = WidgetTree->ConstructWidget<UHorizontalBox>();
+	UHorizontalBoxSlot* MarkSlot = ItemRow->AddChildToHorizontalBox(ItemUsedMark);
+	MarkSlot->SetPadding(FMargin(0.f, 0.f, 12.f, 0.f));
+	MarkSlot->SetVerticalAlignment(VAlign_Center);
+	ItemRow->AddChildToHorizontalBox(ItemText)->SetVerticalAlignment(VAlign_Center);
+	Place(Canvas, ItemRow, FVector2D(1.0, 1.0), FVector2D(1.0, 1.0), FVector2D(-40, -36));
 	ItemIcon = WidgetTree->ConstructWidget<UImage>();
 	Place(Canvas, ItemIcon, FVector2D(1.0, 1.0), FVector2D(1.0, 1.0), FVector2D(-40, -76));
 
@@ -178,6 +188,7 @@ void UJamHUDWidget::HandleInventoryChanged()
 			: Item->DisplayName;
 	}
 	SetTextOrHide(ItemText, Label);
+	SetVisible(ItemUsedMark, Item && Inventory->IsUsed(Item));
 
 	UTexture2D* Icon = Item ? Item->Icon.Get() : nullptr;
 	if (ItemIcon && Icon)
@@ -190,7 +201,8 @@ void UJamHUDWidget::HandleInventoryChanged()
 
 void UJamHUDWidget::HandleScreenChanged(EJamScreen Screen)
 {
-	const bool bPanel = Screen == EJamScreen::Document || Screen == EJamScreen::Journal || Screen == EJamScreen::Completed;
+	const bool bIntro = Screen == EJamScreen::Intro;
+	const bool bPanel = bIntro || Screen == EJamScreen::Document || Screen == EJamScreen::Journal || Screen == EJamScreen::Completed;
 	SetVisible(Panel, bPanel);
 	SetVisible(Crosshair, Screen == EJamScreen::Gameplay);
 	if (!bPanel)
@@ -198,8 +210,19 @@ void UJamHUDWidget::HandleScreenChanged(EJamScreen Screen)
 		return;
 	}
 
+	if (UBorder* Background = Cast<UBorder>(Panel))
+	{
+		// Na abertura, o quarto ainda nao aparece.
+		Background->SetBrushColor(FLinearColor(0.f, 0.f, 0.f, bIntro ? 1.f : 0.88f));
+	}
+
 	FText Title, Body, Hint;
-	if (Screen == EJamScreen::Completed)
+	if (bIntro)
+	{
+		Body = GetJamPlayer()->GetIntroText();
+		Hint = LOCTEXT("IntroHint", "[E] Continuar   [Esc] Pular");
+	}
+	else if (Screen == EJamScreen::Completed)
 	{
 		Title = LOCTEXT("CompletedTitle", "O cofre está aberto");
 		Body = LOCTEXT("CompletedBody", "Fim do protótipo. Obrigado por jogar.");

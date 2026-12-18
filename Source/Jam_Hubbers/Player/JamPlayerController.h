@@ -9,21 +9,10 @@ class UDocumentDefinition;
 class UInputAction;
 class UInputMappingContext;
 class UInteractionComponent;
-class UJamMenuWidget;
+class ASafeInteractable;
+class UJamButtonWidget;
 class UUserWidget;
 struct FInputActionValue;
-
-/** O que esta na tela. Define tambem o que as teclas fazem. */
-UENUM(BlueprintType)
-enum class EJamScreen : uint8
-{
-	Gameplay,
-	Document,
-	Journal,
-	Completed,
-	MainMenu,
-	Paused
-};
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FJamScreenChanged, EJamScreen, Screen);
 
@@ -48,6 +37,25 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "Jam|UI")
 	void CloseScreen();
+
+	/** Sai do menu inicial: texto de abertura e depois o jogo. */
+	UFUNCTION(BlueprintCallable, Category = "Jam")
+	void StartRun();
+
+	/** Trechos do texto de abertura ja revelados. */
+	UFUNCTION(BlueprintPure, Category = "Jam|UI")
+	FText GetIntroText() const;
+
+	/** Escolha feita na tela de viagem. */
+	UFUNCTION(BlueprintCallable, Category = "Jam|Epocas")
+	void TravelTo(EJamPeriod Period);
+
+	/** Senha digitada no teclado. Certa, abre o cofre e fecha a tela. */
+	UFUNCTION(BlueprintCallable, Category = "Jam|Cofre")
+	bool SubmitCode(const FString& Entered);
+
+	UFUNCTION(BlueprintPure, Category = "Jam|Cofre")
+	int32 GetCodeLength() const;
 
 	/** Nova partida, direto no jogo. */
 	UFUNCTION(BlueprintCallable, Category = "Jam")
@@ -91,7 +99,15 @@ protected:
 
 	/** Padrao: JamMenuWidget. */
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
-	TSubclassOf<UJamMenuWidget> MenuClass;
+	TSubclassOf<UJamButtonWidget> MenuClass;
+
+	/** Padrao: JamTravelWidget. */
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
+	TSubclassOf<UJamButtonWidget> TravelClass;
+
+	/** Padrao: JamKeypadWidget. */
+	UPROPERTY(EditDefaultsOnly, Category = "Jam|UI")
+	TSubclassOf<UJamButtonWidget> KeypadClass;
 
 	/** Quanto a camera desce ao agachar. */
 	UPROPERTY(EditDefaultsOnly, Category = "Jam|Camera", meta = (ClampMin = 0, Units = "cm"))
@@ -119,6 +135,8 @@ private:
 	void HandlePause();
 
 	UFUNCTION()
+	void HandleFeedback(FJamInteractionResult Result);
+	UFUNCTION()
 	void HandleDocumentOpened(UDocumentDefinition* Document);
 	UFUNCTION()
 	void HandleFactAdded(FGameplayTag Fact);
@@ -128,9 +146,15 @@ private:
 	void ShowScreen(EJamScreen NewScreen, UDocumentDefinition* Document = nullptr);
 	void UpdateInputLock();
 	void OpenRun(const FString& Options);
+	/** Revela o proximo trecho; depois do ultimo, so a tecla comeca o jogo. */
+	void AdvanceIntro(bool bByPlayer);
 
 	UPROPERTY()
-	TObjectPtr<UJamMenuWidget> Menu;
+	TArray<TObjectPtr<UJamButtonWidget>> ButtonScreens;
+
+	TWeakObjectPtr<ASafeInteractable> KeypadTarget;
+	int32 IntroLinesShown = 0;
+	FTimerHandle IntroTimer;
 
 	/** O que desce ao agachar: os bracos em primeira pessoa, com a camera presa neles. */
 	UPROPERTY()

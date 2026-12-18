@@ -38,7 +38,7 @@ Arraste um **Puzzle Interactable** e configure:
 | `Condition > Required Facts` | Pistas, puzzles ou itens necessários antes |
 | `Condition > Blocked Facts` | Fatos que impedem a interação |
 | `Required Item` | Item que precisa estar **selecionado** |
-| `Consume Item` | Se o item some ao ser usado |
+| `Last Item Use` | Ligado: foi o último uso, e o item ganha o X. Desligue se ele ainda servir em outro puzzle |
 | `Solved Fact` | Tag única deste puzzle. **Sempre preencha** |
 | `Granted Facts` | O que mais ele libera, ex.: `Period.Recovery` |
 | `Success Message`, `Fail Message` | Textos para o jogador |
@@ -47,11 +47,21 @@ Resolvido uma vez, ele sai da mira e não pode ser repetido. Para som, luz ou an
 
 ## Porta temporal
 
-Arraste um **Time Door**. Com `Next Unlocked Period` ligado (padrão), ela leva à próxima época desbloqueada, na ordem Cyberpunk, Devastação, Recuperação, e depois volta ao início. Desligue para usar um destino fixo em `Target Period`. Sem destino liberado, aparece a `Fail Message`.
+Arraste um **Time Door**. Com `Player Chooses` ligado (padrão), ela mostra as épocas que o jogador já conhece, menos a atual. Desligue para usar um destino fixo em `Target Period`. Sem destino liberado, aparece a `Fail Message`.
 
+**Liberar uma época:** um puzzle, item ou documento que revele o ano concede `Period.Devastation` ou `Period.Recovery` em `Granted Facts`. Os nomes mostrados ficam em Project Settings > Game > Jam > `Period Names`.
+
+## Uma época que muda outra
+
+O progresso é um só para as três épocas. Há dois jeitos de usar isso:
+
+- **Mesmo objeto em várias épocas:** use o mesmo `Solved Fact` em todos. Resolvido em uma, resolvido nas outras. É assim que o cofre funciona.
+- **Algo aparece ou some:** selecione qualquer ator do mapa, clique em **Add > Fact Visibility** e preencha `Visible When`. `Required Facts` faz aparecer; `Blocked Facts` faz sumir. Serve para móveis, luzes, itens e efeitos.
+
+Exemplo no protótipo: o documento com a senha só existe na Recuperação depois que o painel é ligado no Cyberpunk.
 ## Cofre
 
-**Safe Interactable**: igual a um puzzle, com tampa. `Open Rotation` é a rotação da tampa aberta, em torno do componente `Hinge`. `Completes Game` mostra a tela final.
+**Safe Interactable**: igual a um puzzle, com tampa e senha. Cumpridas as condições, ele abre o teclado numérico; a senha fica em `Code`, só com dígitos, e vazia dispensa o teclado. Ao trocar a senha, altere os **três** cofres, um em cada sublevel. `Open Rotation` é a rotação da tampa aberta, em torno do componente `Hinge`. `Completes Game` mostra a tela final.
 
 ## Regras para a arte
 
@@ -74,12 +84,12 @@ Formatos, nomes, lista de peças e importação em [ASSETS.md](ASSETS.md).
 
 Os olhos ficam a 165 cm do chão. Por isso, **para pegar um objeto baixo no chão, o jogador precisa agachar**. Para pegar em pé, coloque-o sobre um móvel.
 
-## Nome do jogo no menu
+## Nome do jogo e texto de abertura
 
-Project Settings > Game > Jam > `Game Title`.
+Project Settings > Game > Jam: `Game Title`, `Intro Lines` (um trecho por pausa) e `Intro Pause Seconds`.
 
 ## Trocar o visual da interface
 
 Crie um Widget Blueprint com a classe pai `JamHUDWidget`, use os mesmos nomes de widget (`PromptText`, `MessageText`, `ItemText`, `ItemIcon`, `Panel`, `PanelTitle`, `PanelBody`, `PanelHint`, `Crosshair`) e escolha-o em `BP_JamPlayerController > HUD Class`. Os que faltarem são ignorados.
 
-O menu inicial e a pausa funcionam igual: classe pai `JamMenuWidget`, widgets `TitleText`, `PlayButton`, `ResumeButton`, `RestartButton`, `MainMenuButton` e `QuitButton`, e o campo `Menu Class`.
+O menu inicial e a pausa funcionam igual: classe pai `JamMenuWidget`, widgets `TitleText`, `PlayButton`, `ResumeButton`, `RestartButton`, `MainMenuButton` e `QuitButton`, e o campo `Menu Class`. A escolha de época (`JamTravelWidget`, campo `Travel Class`) e o teclado (`JamKeypadWidget`, campo `Keypad Class`, botões `Digit0` a `Digit9`) seguem a mesma ideia; os nomes estão em `JamChoiceWidgets.h`.

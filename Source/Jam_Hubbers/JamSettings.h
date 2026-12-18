@@ -16,6 +16,23 @@ public:
 	UPROPERTY(Config, EditAnywhere, Category = "Jogo")
 	FText GameTitle;
 
+	/** Texto de abertura, um trecho por pausa. Vazio: comeca direto. */
+	UPROPERTY(Config, EditAnywhere, Category = "Jogo", meta = (MultiLine = true))
+	TArray<FText> IntroLines;
+
+	UPROPERTY(Config, EditAnywhere, Category = "Jogo", meta = (ClampMin = 0.1, Units = "s"))
+	float IntroPauseSeconds = 3.5f;
+
+	/** Como cada epoca aparece na escolha da porta. */
+	UPROPERTY(Config, EditAnywhere, Category = "Epocas")
+	TMap<EJamPeriod, FText> PeriodNames;
+
+	FText GetPeriodName(EJamPeriod Period) const
+	{
+		const FText* Name = PeriodNames.Find(Period);
+		return Name ? *Name : UEnum::GetDisplayValueAsText(Period);
+	}
+
 	/** Sublevel de cada epoca. Precisa tambem estar na janela Levels do mapa persistente. */
 	UPROPERTY(Config, EditAnywhere, Category = "Epocas")
 	TMap<EJamPeriod, TSoftObjectPtr<UWorld>> PeriodLevels;

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.4.0 (18/12/2026)
+
+Decisões do Luiz aplicadas.
+
+**Adicionado**
+- Texto de abertura depois de Começar.
+- Teclado numérico no cofre, com mouse ou teclado.
+- Escolha da época ao usar a porta, só entre as já conhecidas.
+- Objetos que aparecem ou somem conforme o que foi feito em outra época.
+
+**Alterado**
+- O cofre existe nas três épocas.
+- O item usado continua no inventário, marcado com um X.
+
+**Corrigido**
+- Um menu aberto sob o cursor parado não muda mais o botão em foco.
+
 ## 0.3.2 (18/12/2026)
 
 **Corrigido**, a partir do playtest da 0.3.1

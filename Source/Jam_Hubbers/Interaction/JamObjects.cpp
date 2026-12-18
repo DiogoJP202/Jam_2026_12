@@ -80,23 +80,17 @@ ATimeDoor::ATimeDoor()
 bool ATimeDoor::Execute(FJamInteractionResult& Result)
 {
 	UTimelineSubsystem* Timeline = GetSystem<UTimelineSubsystem>();
-	if (!bNextUnlockedPeriod)
+	if (!bPlayerChooses)
 	{
 		return Timeline->RequestTransition(TargetPeriod);
 	}
-
-	constexpr int32 PeriodCount = 3;
-	for (int32 Offset = 1; Offset < PeriodCount; ++Offset)
+	if (!Timeline->GetDestinations().IsEmpty())
 	{
-		const EJamPeriod Next = static_cast<EJamPeriod>((static_cast<int32>(Timeline->GetCurrentPeriod()) + Offset) % PeriodCount);
-		if (Timeline->IsPeriodUnlocked(Next))
-		{
-			return Timeline->RequestTransition(Next);
-		}
+		Result.Message = FText::GetEmpty();
+		Result.OpenScreen = EJamScreen::Travel;
 	}
 	return false;
 }
-
 // --- Cofre
 
 ASafeInteractable::ASafeInteractable()
@@ -115,11 +109,30 @@ ASafeInteractable::ASafeInteractable()
 
 bool ASafeInteractable::Execute(FJamInteractionResult& Result)
 {
+	if (!Code.IsEmpty() && !bCodeAccepted)
+	{
+		Result.Message = FText::GetEmpty();
+		Result.OpenScreen = EJamScreen::Keypad;
+		return false;
+	}
 	if (bCompletesGame)
 	{
 		GetSystem<UProgressSubsystem>()->AddFact(JamTags::Game_Completed);
 	}
 	return true;
+}
+
+FJamInteractionResult ASafeInteractable::SubmitCode(const FString& Entered)
+{
+	if (Entered != Code)
+	{
+		OnFailed();
+		return FJamInteractionResult();
+	}
+	bCodeAccepted = true;
+	const FJamInteractionResult Result = IJamInteractable::Execute_Interact(this);
+	bCodeAccepted = false;
+	return Result;
 }
 
 void ASafeInteractable::ApplySolvedState()

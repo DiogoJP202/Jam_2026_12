@@ -62,7 +62,10 @@ FJamInteractionResult APuzzleInteractable::Interact_Implementation()
 	Result.Message = FailMessage;
 	if (!bHasItem || !Progress->MeetsCondition(Condition) || !Execute(Result))
 	{
-		OnFailed();
+		if (Result.OpenScreen == EJamScreen::Gameplay)
+		{
+			OnFailed();
+		}
 		return Result;
 	}
 
@@ -73,9 +76,9 @@ FJamInteractionResult APuzzleInteractable::Interact_Implementation()
 	bSolvedLocally = true;
 	if (bFirstTime)
 	{
-		if (RequiredItem && bConsumeItem)
+		if (RequiredItem && bLastItemUse)
 		{
-			Inventory->ConsumeItem(RequiredItem);
+			Inventory->MarkUsed(RequiredItem);
 		}
 		Progress->AddFact(GetSolvedFact());
 		Progress->AddFacts(GrantedFacts);

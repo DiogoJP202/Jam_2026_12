@@ -43,7 +43,7 @@ protected:
 	virtual bool Execute(FJamInteractionResult& Result) override;
 };
 
-/** Leva a proxima epoca desbloqueada ou a uma epoca fixa. */
+/** O jogador escolhe entre as epocas que ja conhece, ou a porta leva a uma epoca fixa. */
 UCLASS()
 class JAM_HUBBERS_API ATimeDoor : public APuzzleInteractable
 {
@@ -52,18 +52,17 @@ class JAM_HUBBERS_API ATimeDoor : public APuzzleInteractable
 public:
 	ATimeDoor();
 
-	/** Segue a ordem Cyberpunk, Devastacao, Recuperacao e volta ao inicio, pulando as bloqueadas. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Epocas")
-	bool bNextUnlockedPeriod = true;
+	bool bPlayerChooses = true;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Epocas", meta = (EditCondition = "!bNextUnlockedPeriod"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Epocas", meta = (EditCondition = "!bPlayerChooses"))
 	EJamPeriod TargetPeriod = EJamPeriod::Devastation;
 
 protected:
 	virtual bool Execute(FJamInteractionResult& Result) override;
 };
 
-/** Cofre: fechado ate cumprir as condicoes; aberto, conclui o jogo. */
+/** Cofre: cumpridas as condicoes, pede a senha; aberto, conclui o jogo. */
 UCLASS()
 class JAM_HUBBERS_API ASafeInteractable : public APuzzleInteractable
 {
@@ -71,6 +70,14 @@ class JAM_HUBBERS_API ASafeInteractable : public APuzzleInteractable
 
 public:
 	ASafeInteractable();
+
+	/** So digitos. Vazia: abre sem teclado. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Cofre")
+	FString Code;
+
+	/** Confere a senha e, se estiver certa, abre. */
+	UFUNCTION(BlueprintCallable, Category = "Jam|Cofre")
+	FJamInteractionResult SubmitCode(const FString& Entered);
 
 	/** Desligue se o desfecho for disparado por outra coisa. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Cofre")
@@ -90,4 +97,7 @@ protected:
 
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Jam")
 	TObjectPtr<UStaticMeshComponent> DoorMesh;
+
+private:
+	bool bCodeAccepted = false;
 };

@@ -7,7 +7,7 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 
 | Quando | O quê | Situação |
 |---|---|---|
-| 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.3.2) |
+| 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.4.0) |
 | 19/12, 13h30 | Conteúdo congelado | |
 | 19/12, 14h30 | Build final validada | |
 | 19/12, 15h | **Entrega** | |
@@ -21,20 +21,22 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 - [x] Progressão, puzzle configurável, cofre, tela final e reinício: validado
 - [x] Processo de build: validado
 - [x] Playtest humano da v0.3.1: menu, mouse, viagem, slice e reinício aprovados (Diogo)
-- [ ] Conferir na v0.3.2 o agachar, a colisão e o alcance da interação (Diogo)
-- [ ] Abrir a build em outro PC (Diogo)
-- [ ] Copiar o projeto para fora deste PC a cada versão, como descrito em [TESTING.md](TESTING.md) (Diogo)
+- [X] Conferir na v0.3.2 o agachar, a colisão e o alcance da interação (Diogo)
+- [X] Abrir a build em outro PC (Diogo)
+- [X] Copiar o projeto para fora deste PC a cada versão, como descrito em [TESTING.md](TESTING.md) (Diogo)
 
 ## P0: conteúdo
 
-- [ ] Responder às perguntas 1 a 6 de [GAME_DESIGN.md](GAME_DESIGN.md) (Luiz) **bloqueia os puzzles**
+- [x] Respostas 2, 4, 5, 6, 7, 8 e 10 e texto de abertura (Luiz)
+- [x] Teclado do cofre, X nos itens, escolha de época, cofre nas três épocas, mudanças entre épocas e abertura: validado
+- [ ] Responder às perguntas 1, 3, 9, 11 e 12 de [GAME_DESIGN.md](GAME_DESIGN.md) (Luiz). **A 1 bloqueia os puzzles**
+- [ ] Conferir na v0.4.0 a abertura, o teclado e a escolha de época com o mouse, e o scroll entre dois documentos (Diogo)
 - [ ] Montar os puzzles definitivos e remover os de teste (Diogo)
 - [x] Greybox com a planta da equipe nas três épocas: validado
 - [x] Medidas de [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md) aprovadas
 - [ ] Modelar e enviar as peças ao Diogo, na ordem de [ASSETS.md](ASSETS.md) (Felipe, Thiago)
 - [ ] Importar e montar a arte nas três épocas (Diogo)
 - [ ] Textos dos documentos e do desfecho (Luiz)
-- [ ] Teclado numérico, só se o cofre usar senha (Diogo)
 
 ## P1
 
