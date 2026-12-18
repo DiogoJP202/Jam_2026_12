@@ -43,7 +43,7 @@ protected:
 	virtual bool Execute(FJamInteractionResult& Result) override;
 };
 
-/** Leva a uma epoca fixa, se estiver desbloqueada. */
+/** Leva a proxima epoca desbloqueada ou a uma epoca fixa. */
 UCLASS()
 class JAM_HUBBERS_API ATimeDoor : public APuzzleInteractable
 {
@@ -52,7 +52,11 @@ class JAM_HUBBERS_API ATimeDoor : public APuzzleInteractable
 public:
 	ATimeDoor();
 
+	/** Segue a ordem Cyberpunk, Devastacao, Recuperacao e volta ao inicio, pulando as bloqueadas. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Epocas")
+	bool bNextUnlockedPeriod = true;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Jam|Epocas", meta = (EditCondition = "!bNextUnlockedPeriod"))
 	EJamPeriod TargetPeriod = EJamPeriod::Devastation;
 
 protected:

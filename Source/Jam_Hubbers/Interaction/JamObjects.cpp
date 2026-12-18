@@ -79,7 +79,22 @@ ATimeDoor::ATimeDoor()
 
 bool ATimeDoor::Execute(FJamInteractionResult& Result)
 {
-	return GetSystem<UTimelineSubsystem>()->RequestTransition(TargetPeriod);
+	UTimelineSubsystem* Timeline = GetSystem<UTimelineSubsystem>();
+	if (!bNextUnlockedPeriod)
+	{
+		return Timeline->RequestTransition(TargetPeriod);
+	}
+
+	constexpr int32 PeriodCount = 3;
+	for (int32 Offset = 1; Offset < PeriodCount; ++Offset)
+	{
+		const EJamPeriod Next = static_cast<EJamPeriod>((static_cast<int32>(Timeline->GetCurrentPeriod()) + Offset) % PeriodCount);
+		if (Timeline->IsPeriodUnlocked(Next))
+		{
+			return Timeline->RequestTransition(Next);
+		}
+	}
+	return false;
 }
 
 // --- Cofre

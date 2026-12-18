@@ -30,14 +30,13 @@ namespace
 	const FSmokeStep Steps[] =
 	{
 		{ TEXT("Slice.Safe"), nullptr, EJamPeriod::Cyberpunk },
-		{ TEXT("Slice.DoorToDevastation"), nullptr, EJamPeriod::Cyberpunk },
+		{ TEXT("Slice.Door"), nullptr, EJamPeriod::Cyberpunk },
 		{ TEXT("Slice.Panel"), nullptr, EJamPeriod::Cyberpunk },
 		{ TEXT("Slice.Note"), TEXT("Doc.Teste.Nota"), EJamPeriod::Cyberpunk },
-		{ TEXT("Slice.DoorToDevastation"), TEXT("Period.Devastation"), EJamPeriod::Devastation },
+		{ TEXT("Slice.Door"), TEXT("Period.Devastation"), EJamPeriod::Devastation },
 		{ TEXT("Slice.Fuse"), TEXT("Item.Teste.Fusivel"), EJamPeriod::Devastation },
-		{ TEXT("Slice.DoorBackFromDevastation"), TEXT("Period.Cyberpunk"), EJamPeriod::Cyberpunk },
-		{ TEXT("Slice.DoorToRecovery"), TEXT("Period.Recovery"), EJamPeriod::Recovery },
-		{ TEXT("Slice.DoorBackFromRecovery"), TEXT("Period.Cyberpunk"), EJamPeriod::Cyberpunk },
+		{ TEXT("Slice.Door"), TEXT("Period.Recovery"), EJamPeriod::Recovery },
+		{ TEXT("Slice.Door"), TEXT("Period.Cyberpunk"), EJamPeriod::Cyberpunk },
 		{ TEXT("Slice.Panel"), TEXT("Puzzle.Teste.Painel"), EJamPeriod::Cyberpunk },
 		{ TEXT("Slice.Safe"), TEXT("Game.Completed"), EJamPeriod::Cyberpunk },
 	};

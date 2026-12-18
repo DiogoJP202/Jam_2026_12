@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0 (18/12/2026)
+
+**Alterado**
+- Quarto refeito nas três épocas com a planta da equipe: janela, mesa com cofre, sofá, TV, balcão, bar, cama, criado-mudo e banheiro.
+- Uma só porta de entrada, que leva à próxima época desbloqueada. O destino fixo continua disponível.
+
+**Limitações conhecidas**
+- As mesmas da 0.2.0.
+
 ## 0.2.0 (18/12/2026)
 
 **Adicionado**

@@ -109,11 +109,27 @@ def make_blueprints(actions, context):
 
 # --- Mapas
 
-def make_material(name, color):
-    material = create(ROOT + "/Materials/" + name, unreal.MaterialInstanceConstant,
-                      unreal.MaterialInstanceConstantFactoryNew())
+def make_window_material():
+    """Cor sem iluminacao: faz o papel da paisagem atras da janela."""
+    path = ROOT + "/Materials/M_Teste_Janela"
+    if EAL.does_asset_exist(path):
+        return unreal.load_asset(path)
+    material = configure(create(path, unreal.Material, unreal.MaterialFactoryNew()),
+                         shading_model=unreal.MaterialShadingModel.MSM_UNLIT)
     lib = unreal.MaterialEditingLibrary
-    lib.set_material_instance_parent(material, unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
+    color = lib.create_material_expression(material, unreal.MaterialExpressionVectorParameter)
+    configure(color, parameter_name="Color")
+    lib.connect_material_property(color, "", unreal.MaterialProperty.MP_EMISSIVE_COLOR)
+    lib.recompile_material(material)
+    return material
+
+
+def make_material(name, color, parent=None):
+    path = ROOT + "/Materials/" + name
+    material = unreal.load_asset(path) if EAL.does_asset_exist(path) else create(
+        path, unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    lib = unreal.MaterialEditingLibrary
+    lib.set_material_instance_parent(material, parent or unreal.load_asset("/Engine/BasicShapes/BasicShapeMaterial"))
     lib.set_material_instance_vector_parameter_value(material, "Color", unreal.LinearColor(*color))
     return material
 
@@ -146,34 +162,56 @@ def interactive(cls, label, slice_tag, center, size, yaw, material, **values):
     return actor
 
 
-def door(label, slice_tag, y, target, material):
-    interactive(unreal.TimeDoor, label, slice_tag, (-388, y, 105), (20, 100, 210), 0, material,
-                target_period=target)
+def door(material):
+    """Entrada do quarto. Vai para a proxima epoca desbloqueada."""
+    interactive(unreal.TimeDoor, "Porta_Entrada", "Slice.Door", (-275, -230, 105), (20, 100, 210), 0, material)
 
 
-def room(title, light_color, intensity, wall, prop):
-    """Quarto de 8 x 6 x 3 m, igual nas tres epocas."""
-    box("Piso", (0, 0, -10), (800, 600, 20), prop)
-    box("Teto", (0, 0, 310), (800, 600, 20), wall)
-    box("Parede_Porta", (-410, 0, 150), (20, 600, 300), wall)
-    box("Parede_Cofre", (410, 0, 150), (20, 600, 300), wall)
-    box("Parede_Painel", (0, 310, 150), (800, 20, 300), wall)
-    box("Parede_Janela", (0, -310, 150), (800, 20, 300), wall)
-    box("Cama", (0, -220, 25), (200, 140, 50), prop)
-    box("Sofa", (-150, 250, 30), (160, 80, 60), prop)
-    box("Mesa", (350, 130, 40), (80, 160, 80), prop)
-    box("Movel_Cofre", (370, -150, 40), (60, 100, 80), prop)
-    for x in (-200, 200):
-        light = spawn(unreal.PointLight, (x, 0, 250), label="Luz")
+def room(title, light_color, intensity, wall, prop, view):
+    """Quarto de 11 x 5,7 x 3 m, igual nas tres epocas. Medidas em Docs/LEVEL_LAYOUT.md.
+
+    +X aponta para a janela e +Y para a cama: a vista de cima do editor fica igual a planta.
+    """
+    box("Piso", (0, 0, -10), (590, 1120, 20), prop)
+    box("Teto", (0, 0, 310), (590, 1120, 20), wall)
+    box("Parede_Bar", (0, -560, 150), (590, 20, 300), wall)
+    box("Parede_Cama", (0, 560, 150), (590, 20, 300), wall)
+    box("Parede_Entrada", (-295, 0, 150), (20, 1100, 300), wall)
+
+    box("Janela_Peitoril", (295, 0, 30), (20, 1100, 60), wall)
+    box("Janela_Verga", (295, 0, 280), (20, 1100, 40), wall)
+    for y in (-500, 500):
+        box("Janela_Lateral", (295, y, 160), (20, 100, 200), wall)
+    for y in (-150, 150):
+        box("Janela_Montante", (292, y, 160), (10, 8, 200), wall)
+    box("Janela_Paisagem", (302, 0, 160), (4, 900, 200), view)
+
+    box("Banheiro_Parede_Cama", (-110, 404, 150), (10, 292, 300), wall)
+    box("Banheiro_Parede_Porta", (-267, 263, 150), (35, 10, 300), wall)
+    box("Banheiro_Parede_Porta", (-135, 263, 150), (50, 10, 300), wall)
+    box("Banheiro_Verga", (-205, 263, 255), (90, 10, 90), wall)
+
+    box("Mesa_Escritorio", (217, 15, 38), (80, 300, 76), prop)
+    box("Cama", (-12, 447, 25), (130, 206, 50), prop)
+    box("Criado_Mudo", (100, 505, 30), (50, 60, 60), prop)
+    box("Sofa_Assento", (-6, -75, 22), (162, 65, 44), prop)
+    box("Sofa_Encosto", (-6, -46, 45), (162, 18, 90), prop)
+    box("TV_Rack", (-7, -234, 25), (90, 40, 50), prop)
+    box("TV_Tela", (-7, -234, 78), (90, 8, 55), wall)
+    box("Balcao_Cozinha", (-107, -405, 50), (355, 80, 100), prop)
+    for z in (140, 190):
+        box("Bar_Prateleira", (-107, -537, z), (250, 25, 6), prop)
+
+    for x, y in ((0, -300), (0, 200), (-200, 404)):
+        light = spawn(unreal.PointLight, (x, y, 260), label="Luz")
         configure(light.point_light_component, light_color=light_color, intensity=intensity, attenuation_radius=900.0)
-    sign = spawn(unreal.TextRenderActor, (0, -298, 220), 90, "Rotulo_Epoca")
+    sign = spawn(unreal.TextRenderActor, (0, 548, 220), -90, "Rotulo_Epoca")
     configure(sign.text_render, text=title, world_size=50.0,
               horizontal_alignment=unreal.HorizTextAligment.EHTA_CENTER)
 
-
 def make_maps(fuse, note):
     levels = unreal.get_editor_subsystem(unreal.LevelEditorSubsystem)
-    period = unreal.JamPeriod
+    window = make_window_material()
     special = make_material("MI_Teste_Interativo", (0.9, 0.55, 0.05, 1))
 
     def level(name):
@@ -183,13 +221,14 @@ def make_maps(fuse, note):
     level("L_Cyberpunk")
     room("CYBERPUNK", unreal.Color(r=90, g=120, b=255, a=255), 8000.0,
          make_material("MI_Teste_CyberParede", (0.08, 0.09, 0.2, 1)),
-         make_material("MI_Teste_CyberObjeto", (0.35, 0.05, 0.3, 1)))
-    interactive(unreal.DocumentPickup, "Teste_Nota", "Slice.Note", (340, 130, 82), (20, 30, 3), 180,
+         make_material("MI_Teste_CyberObjeto", (0.35, 0.05, 0.3, 1)),
+         make_material("MI_Teste_CyberJanela", (0.25, 0.02, 0.45, 1), window))
+    interactive(unreal.DocumentPickup, "Teste_Nota", "Slice.Note", (100, 505, 62), (20, 30, 3), -90,
                 special, document=note, granted_facts=tags("Period.Devastation"))
-    interactive(unreal.PuzzleInteractable, "Teste_Painel", "Slice.Panel", (100, 292, 150), (15, 60, 60), -90,
+    interactive(unreal.PuzzleInteractable, "Teste_Painel", "Slice.Panel", (-277, 60, 150), (15, 60, 60), 0,
                 special, prompt="Examinar painel", required_item=fuse, solved_fact=tag("Puzzle.Teste.Painel"),
                 fail_message="Falta um fusível.", success_message="O painel ligou. Algo destravou no cofre.")
-    safe = interactive(unreal.SafeInteractable, "Teste_Cofre", "Slice.Safe", (370, -150, 110), (60, 60, 60), 180,
+    safe = interactive(unreal.SafeInteractable, "Teste_Cofre", "Slice.Safe", (217, 15, 101), (50, 50, 50), 180,
                        special, success_message="O cofre se abriu.",
                        fail_message="Sem energia. O cofre continua trancado.")
     condition = unreal.JamCondition()
@@ -200,30 +239,31 @@ def make_maps(fuse, note):
     dress(lid, make_material("MI_Teste_Tampa", (0.5, 0.5, 0.5, 1)))
     lid.set_relative_location(unreal.Vector(5, 50, 0), False, False)
     lid.set_relative_scale3d(unreal.Vector(0.1, 1, 1))
-    door("Porta_Devastacao", "Slice.DoorToDevastation", -150, period.DEVASTATION, special)
-    door("Porta_Recuperacao", "Slice.DoorToRecovery", 150, period.RECOVERY, special)
+    door(special)
     levels.save_current_level()
 
     level("L_Devastation")
     room("DEVASTAÇÃO", unreal.Color(r=255, g=110, b=50, a=255), 5000.0,
          make_material("MI_Teste_DevastParede", (0.12, 0.08, 0.07, 1)),
-         make_material("MI_Teste_DevastObjeto", (0.25, 0.1, 0.05, 1)))
-    interactive(unreal.ItemPickup, "Teste_Fusivel", "Slice.Fuse", (340, 130, 90), (15, 15, 20), 180,
+         make_material("MI_Teste_DevastObjeto", (0.25, 0.1, 0.05, 1)),
+         make_material("MI_Teste_DevastJanela", (0.5, 0.12, 0.02, 1), window))
+    interactive(unreal.ItemPickup, "Teste_Fusivel", "Slice.Fuse", (200, 100, 86), (15, 15, 20), 180,
                 special, item=fuse, success_message="Você pegou o fusível.",
                 granted_facts=tags("Period.Recovery"))
-    door("Porta_Volta", "Slice.DoorBackFromDevastation", -150, period.CYBERPUNK, special)
+    door(special)
     levels.save_current_level()
 
     level("L_Recovery")
     room("RECUPERAÇÃO", unreal.Color(r=255, g=240, b=190, a=255), 10000.0,
          make_material("MI_Teste_RecupParede", (0.3, 0.4, 0.25, 1)),
-         make_material("MI_Teste_RecupObjeto", (0.08, 0.3, 0.08, 1)))
-    door("Porta_Volta", "Slice.DoorBackFromRecovery", 150, period.CYBERPUNK, special)
+         make_material("MI_Teste_RecupObjeto", (0.08, 0.3, 0.08, 1)),
+         make_material("MI_Teste_RecupJanela", (0.35, 0.65, 0.9, 1), window))
+    door(special)
     levels.save_current_level()
 
     level("L_Hotel_Persistent")
-    spawn(unreal.PlayerStart, (-150, 0, 100), label="PlayerStart")
-    floor = box("Piso_Seguranca", (0, 0, -12), (1200, 1000, 20), special)
+    spawn(unreal.PlayerStart, (-200, -230, 100), 30, "PlayerStart")
+    floor = box("Piso_Seguranca", (0, 0, -12), (800, 1300, 20), special)
     floor.set_actor_hidden_in_game(True)
     world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
     for name in ("L_Cyberpunk", "L_Devastation", "L_Recovery"):
@@ -244,4 +284,5 @@ def main():
     print("JAM SLICE OK")
 
 
-main()
+if __name__ == "__main__":
+    main()

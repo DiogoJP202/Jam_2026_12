@@ -47,7 +47,7 @@ Resolvido uma vez, ele sai da mira e não pode ser repetido. Para som, luz ou an
 
 ## Porta temporal
 
-Arraste um **Time Door** e escolha `Target Period`. Se a época estiver bloqueada, aparece a `Fail Message`.
+Arraste um **Time Door**. Com `Next Unlocked Period` ligado (padrão), ela leva à próxima época desbloqueada, na ordem Cyberpunk, Devastação, Recuperação, e depois volta ao início. Desligue para usar um destino fixo em `Target Period`. Sem destino liberado, aparece a `Fail Message`.
 
 ## Cofre
 
@@ -59,7 +59,7 @@ Arraste um **Time Door** e escolha `Target Period`. Se a época estiver bloquead
 - O mapa persistente guarda só o ponto de início e um piso invisível de segurança.
 - Paredes, portas e móveis grandes na **mesma posição** nas três épocas: o jogador não sai do lugar ao viajar.
 - **1,5 m livre** diante das portas em todas as épocas, sem escombros, para ninguém aparecer preso.
-- Escala: 1 unidade = 1 cm. O quarto de teste tem 8 x 6 x 3 m.
+- Escala: 1 unidade = 1 cm. Medidas e posições em [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md).
 - Meshes precisam de colisão para bloquear o jogador e a mira.
 
 ## Nome do jogo no menu

@@ -17,6 +17,7 @@ Responsável: Luiz. Este documento separa o que está confirmado do que é provi
 - Itens e progresso acompanham o jogador entre as épocas.
 - Documentos são separados dos itens utilizáveis.
 - O cofre é o objetivo final.
+- Distribuição inicial do quarto: [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md). Há uma só entrada, e o cofre fica na mesa de escritório.
 
 **Ciclo:** explorar, encontrar itens e documentos, interpretar pistas, viajar, usar o que encontrou em outra época, desbloquear, abrir o cofre.
 
@@ -33,7 +34,7 @@ O protótipo usa o valor provisório até o Luiz decidir.
 | 3 | O que há no cofre e como termina? | Tela de texto | Texto: pouco. Cena final: a definir |
 | 4 | O item some depois de usado? | Sim | Opção por puzzle |
 | 5 | Como cada época é desbloqueada? | Ler a nota libera a Devastação; pegar o fusível libera a Recuperação | Só configuração |
-| 6 | A porta leva a uma época fixa ou o jogador escolhe? | Fixa, uma porta por destino | Código novo: tela de escolha |
+| 6 | A porta leva a uma época fixa ou o jogador escolhe? | Uma porta só, que leva à próxima época desbloqueada, em ciclo | Destino fixo: só configuração. Tela de escolha: código novo |
 | 7 | O cofre aparece nas três épocas? | Só na Cyberpunk | Só configuração |
 | 8 | Mudar algo numa época altera outra? | Não | Pequeno ajuste de código |
 | 9 | O que causou o colapso? | Indefinido | Só texto |
