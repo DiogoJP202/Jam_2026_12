@@ -59,13 +59,13 @@ Cada peça precisa de uma versão por época ou de uma versão `Comum`. Os itens
 ## Como importar (Diogo)
 
 1. Arraste os arquivos para `Content/Jam/Art/<Epoca>`. Na importação, desligue **Nanite** e deixe a colisão automática ligada.
-2. Na textura, use `Filter: Nearest` para manter os pixels. Ligue-a a um material e aplique no mesh.
+2. Selecione as texturas de cor `T_*` em `Content/Jam/Art/<Epoca>`. Em **Tools > Execute Python Script**, escolha `Tools/prepare_art.py`. Ele salva as texturas sRGB em `Nearest` e cria ou atualiza `MI_*` na mesma pasta com o parâmetro `Cor` de `M_JamArt`. Materiais de outro pai são preservados. Aplique a instância ao mesh e confira se o ator ainda tem um material de teste em **Override Materials**.
 3. Abra o sublevel da época (`L_Cyberpunk`, `L_Devastation` ou `L_Recovery`), selecione o bloco e troque o **Static Mesh**.
 4. **Volte a escala para 1, 1, 1.** Os blocos são cubos esticados, e o modelo novo herdaria a distorção.
 5. Ajuste o Z. O pivô dos blocos é no centro e o do modelo é na base: móvel no chão fica com Z = 0; o cofre, com Z = 76, em cima da mesa.
 6. No cofre, troque também o `Door Mesh`, com escala 1, e posicione o `Hinge` na dobradiça. Repita nos três sublevels.
 7. Em item coletável, o modelo vai no campo `Mesh` do Data Asset, não no mapa.
-8. Dê Play: confira se o jogador colide com a peça e se a mira ainda mostra o `[E]` no que for interativo.
+8. Em **Collision**, confira bloqueio de `Pawn` e `Visibility`. Dê Play, confira o `[E]`, a passagem de 80 cm e os 1,5 m livres na entrada nas três épocas. Preserve classe, Actor Tags `Slice.*`, fatos e condições. Para revisões, use **Reimport** no asset existente.
 
 ## Conferência antes de enviar
 
