@@ -8,6 +8,7 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 | Quando | O quê | Situação |
 |---|---|---|
 | 18/12, 20h30 | Build jogável de ponta a ponta | Feito com placeholders (v0.4.0) |
+| 18/12, 15h55 | Build Development v0.5.0 | 7/7, JamSmoke no pacote e integridade do ZIP aprovados |
 | 19/12, 13h30 | Conteúdo congelado | |
 | 19/12, 14h30 | Build final validada | |
 | 19/12, 15h | **Entrega** | |
@@ -16,8 +17,8 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 
 1. **Luiz:** responder às perguntas em aberto, começando pela 1 (puzzles e ordem).
 2. **Felipe e Thiago:** enviar as primeiras peças, na ordem de [ASSETS.md](ASSETS.md).
-3. **Diogo:** jogar a v0.4.0 e copiar o projeto para fora deste PC.
-4. Enquanto os puzzles não chegam: visual PSX e áudio não dependem deles.
+3. **Diogo:** montar a arte e os puzzles conforme chegarem e repetir a validação.
+4. **Diogo:** fazer o playtest manual e copiar a v0.5.0 com `.git` para fora deste PC.
 
 ## P0: base técnica
 
@@ -52,11 +53,12 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 
 ## P1
 
-- [ ] Medir desempenho com a arte real. Hoje: cerca de 90 fps em 1280x720 na RTX A2000, com o quarto quase vazio. Se cair, reduzir ou desligar o Lumen
-- [ ] Visual PSX: resolução baixa, texturas sem filtro, poucas cores
-- [ ] Áudio: ambiente por época, porta, coleta, cofre
+- [ ] Medir desempenho com a arte real. Na v0.5.0, média de 99 fps em -game em 1280x720 na RTX A2000, com o quarto quase vazio. Se cair, reduzir ou desligar o Lumen
+- [x] Visual PSX com grade de 240 linhas e paleta reduzida. Aplicar Nearest nas texturas ao importar.
+- [x] Áudio configurável com sons provisórios de ambiente, viagem, coleta, cofre e interface
+- [ ] Ouvir a mixagem e trocar provisórios quando chegarem os sons finais
 - [x] Menu inicial e pausa com sair do jogo: validado com teclado e mouse
-- [ ] HUD com a identidade visual do jogo
+- [x] HUD e menus com identidade visual comum
 - [ ] Material de apresentação, que vale 20 pontos
 
 ## P2

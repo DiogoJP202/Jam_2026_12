@@ -28,9 +28,17 @@ Para testar a build, abra o `Jam_Hubbers.exe` com `-JamSmoke -windowed -ResX=128
 
 Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles definitivos entrarem, atualize a lista `Steps` em `JamSmokeTest.cpp`.
 
-## 3. Gerar a build
+### Desempenho
 
 Para comparar desempenho, acrescente `-ExecCmds="csvprofile frames=3000"` ao JamSmoke em 1280×720. Em `Saved/Profiling/CSV`, descarte os 300 primeiros quadros. Referência v0.4.0 em 18/12, RTX A2000, editor em -game, 7/7 e JamSmoke aprovados. Média de 97,66 FPS, mediana de FrameTime 9,75 ms e GPUTime 9,22 ms. Meta com o mesmo quarto e percurso de até 10,73 ms de mediana e pelo menos 60 FPS.
+
+### Resultado da v0.5.0 em 18/12
+
+Compilação, 7/7 regras e JamSmoke aprovados em `-game` e no pacote Development 720p. A interface também passou em 1080p no `-game`. No mesmo ensaio de 720p, média de 99 FPS, mediana de 9,93 ms por quadro (+1,8%), p95 de 10,77 ms e mediana de GPU 9,41 ms. A amostra cobre os primeiros 3.000 quadros com descarte dos 300 iniciais.
+
+Com os campos de som vazios, a partida terminou normalmente. A troca de Confirm por Focus via configuração foi confirmada no log e revertida. No executável, `-LogCmds="LogJam Verbose"` registrou os 11 sons, incluindo uma coleta, um puzzle, um cofre e quatro viagens. Falta a escuta humana. O teste de arte repetiu o preparo de uma textura em cópia temporária, conferiu material, tag e bloqueio de Pawn e Visibility. FBX finais pendentes.
+
+## 3. Gerar a build
 
 ```powershell
 .\Tools\build.ps1 -Version 0.5.0
@@ -44,7 +52,14 @@ Para comparar desempenho, acrescente `-ExecCmds="csvprofile frames=3000"` ao Jam
 
 ## 4. Roteiro manual, fora do editor
 
-Última rodada: Diogo, v0.3.2, 18/12. O que é novo na v0.4.0 está desmarcado.
+Última rodada humana registrada por Diogo na v0.3.2. Para a v0.5.0, reservar de 3 a 5 minutos.
+
+- [ ] Começar com o mouse. Avançar por clique e E. Pausar e retomar com teclado e mouse. Conferir foco com o cursor parado.
+- [ ] Tentar a porta antes da nota. Ler a nota, visitar a Devastação, coletar o fusível e voltar. Ouvir os ambientes e conferir se há estalos ou sons sobrepostos.
+- [ ] Resolver o painel. Conferir o X, viajar à Recuperação e ler o código. Alternar documentos com a roda e conferir a leitura sobre fundos claros e escuros.
+- [ ] Tentar senha incorreta, apagar um dígito e usar mouse e teclado para abrir o cofre. Reiniciar e conferir o inventário, diário e ambiente inicial.
+
+### Histórico de playtest
 
 - [x] Abre com dois cliques, sem erro, de preferência em **outro PC**.
 - [x] Andar, olhar, agachar e colidir parecem corretos. Não dá para sair do quarto.

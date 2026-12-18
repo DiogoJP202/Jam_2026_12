@@ -5,7 +5,7 @@ Jogo curto (3 a 5 min) de investigação e puzzles em primeira pessoa, 3D com vi
 Game Jam Hub São Paulo Games. Tema: **Futuro alternativo, o amanhã reimaginado por vocês**.
 Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 
-**Situação (v0.4.0, 18/12):** jogável do início ao fim com blocos no lugar da arte e um puzzle de teste. Faltam os puzzles definitivos, a arte, o áudio e o visual PSX. Detalhes em [TASKS.md](TASKS.md).
+**Situação (v0.5.0, 18/12):** quarto em blocos, puzzle de teste, visual PSX, interface revista e áudio provisório. Faltam os puzzles e textos do Luiz, a arte da equipe e o playtest humano. Detalhes em [TASKS.md](TASKS.md).
 
 ## Onde está cada assunto
 

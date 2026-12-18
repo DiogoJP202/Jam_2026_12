@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.0 (18/12/2026)
+
+- Efeito PSX ajustável, luzes por época e HUD em resolução de saída.
+- Menus, seletor e teclado com foco em ciano. Avisos com fundo escuro. Clique esquerdo também avança a abertura.
+- Três ambiências e oito efeitos provisórios próprios. Sons e volumes em Project Settings > Game > Jam > Audio.
+- Material base e script para configurar texturas de cor em lote.
+- O quarto em blocos, o fusível, a senha e o desfecho continuam provisórios.
+
 ## 0.4.0 (18/12/2026)
 
 Decisões do Luiz aplicadas.
