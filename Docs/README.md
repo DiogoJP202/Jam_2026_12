@@ -11,6 +11,7 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 |---|---|
 | O que é o jogo e o que falta decidir | [GAME_DESIGN.md](GAME_DESIGN.md) |
 | Planta do quarto com medidas | [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md) |
+| Como entregar e importar modelos, texturas e áudio | [ASSETS.md](ASSETS.md) |
 | Como criar item, documento, puzzle ou porta | [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md) |
 | Como o código está organizado | [TECHNICAL_ARCHITECTURE.md](TECHNICAL_ARCHITECTURE.md) |
 | Por que foi feito assim | [DECISIONS.md](DECISIONS.md) |
@@ -38,4 +39,4 @@ Entrega: **19/12/2026, 15h**. Build final validada até 14h30.
 
 - **Diogo (Tonny):** programação, UI, integração de assets, builds e publicação no Google Drive.
 - **Luiz:** game design, narrativa, puzzles, documentos e validação das interações.
-- **Felipe e Thiago:** assets 3D e ambientes. Felipe pode cuidar de música e áudio, se houver tempo.
+- **Felipe e Thiago:** assets 3D e ambientes. Enviam os arquivos ao Diogo, conforme [ASSETS.md](ASSETS.md). Felipe pode cuidar de música e áudio, se houver tempo.

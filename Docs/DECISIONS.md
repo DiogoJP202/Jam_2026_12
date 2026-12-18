@@ -13,5 +13,5 @@ Decisões de game design pendentes ficam em [GAME_DESIGN.md](GAME_DESIGN.md).
 | 7 | **Virtual Shadow Maps desligadas** | Com elas, a GPU travou no início do jogo em 2 de 2 execuções (page fault em `VirtualShadowMapProjection`, RTX A2000, driver 596.71). Desligadas, não travou mais | Trocar o driver: PC da escola, e o problema poderia voltar no PC da banca |
 | 8 | Ray Tracing desligado | Desnecessário para o visual PSX; mudar depois recompilaria os shaders | Manter ligado |
 | 9 | Lumen mantido por enquanto | Boa luz sem bake. Reavaliar se a build ficar lenta em PC mais fraco | Desligar sem medir |
-| 10 | Diversion como versionamento da equipe | Escolha do Diogo | Git |
+| 10 | Só o Diogo edita o projeto; a equipe envia arquivos a ele | Escolha do Diogo. Evita conflito em arquivos binários e dispensa a equipe de instalar a Unreal | Diversion: o plano da conta não permitia commits |
 | 11 | Pulo desligado | O jogo é de exploração em um quarto; evita sair do cenário | Manter; é só uma opção |

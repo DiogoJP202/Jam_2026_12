@@ -54,3 +54,7 @@ Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles def
 3. Avise a equipe com a versão e o que testar.
 
 **Entrega final:** conteúdo congelado às 13h30, build Shipping testada até 14h30, envio antes das 15h. Guarde a última build boa até o fim.
+
+## 6. Cópia de segurança
+
+O projeto está só neste PC, que é compartilhado. A cada versão, com o editor fechado, copie para o Google Drive ou um pen drive: `Binaries`, `Config`, `Content`, `Docs`, `Source`, `Tools` e `Jam_Hubbers.uproject`. Não copie `Builds`, `Intermediate`, `Saved` nem `DerivedDataCache`: são grandes e podem ser gerados de novo.

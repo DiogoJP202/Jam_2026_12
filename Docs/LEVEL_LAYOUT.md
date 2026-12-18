@@ -1,6 +1,6 @@
 # Planta do quarto
 
-Distribuição inicial definida pela equipe em 18/12/2026, igual nas três épocas. O desenho não tinha escala: as medidas abaixo são uma proposta para caber a câmera em primeira pessoa e podem mudar.
+Distribuição inicial definida pela equipe em 18/12/2026, igual nas três épocas. As medidas abaixo estão **aprovadas para modelagem**. Regras de entrega em [ASSETS.md](ASSETS.md).
 
 ![Planta do quarto com medidas](planta_quarto.png)
 
@@ -28,7 +28,7 @@ No editor, a vista de cima (Top) fica na mesma orientação: **+X** aponta para 
 - Deixe livres 1,5 m diante da entrada nas três épocas.
 - O espaço entre a cama e o banheiro tem 28 cm, como no desenho: o jogador não passa por ali.
 
-## A confirmar com a equipe
+## Observações
 
-- A seta do banheiro foi lida como a abertura, na parede esquerda.
+- A abertura do banheiro fica na parede esquerda, conforme a seta do desenho.
 - A nota, o fusível e o painel são objetos de teste; a posição deles não faz parte da planta.

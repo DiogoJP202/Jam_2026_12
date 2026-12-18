@@ -55,6 +55,8 @@ Arraste um **Time Door**. Com `Next Unlocked Period` ligado (padrão), ela leva 
 
 ## Regras para a arte
 
+Formatos, nomes, lista de peças e importação em [ASSETS.md](ASSETS.md).
+
 - Cada época é um sublevel: `L_Cyberpunk`, `L_Devastation`, `L_Recovery`. A luz da época fica no próprio sublevel.
 - O mapa persistente guarda só o ponto de início e um piso invisível de segurança.
 - Paredes, portas e móveis grandes na **mesma posição** nas três épocas: o jogador não sai do lugar ao viajar.

@@ -22,15 +22,16 @@ Prioridades: **P0** sem isso não há jogo, **P1** faz o jogo ser bom, **P2** s�
 - [x] Processo de build: validado
 - [ ] Playtest humano da v0.3.0: mouse, scroll, colisão e velocidade (Diogo)
 - [ ] Abrir a build em outro PC (Diogo)
-- [ ] Liberar commits no Diversion: plano sem usuários (Diogo)
+- [ ] Copiar o projeto para fora deste PC a cada versão, como descrito em [TESTING.md](TESTING.md) (Diogo)
 
 ## P0: conteúdo
 
 - [ ] Responder às perguntas 1 a 6 de [GAME_DESIGN.md](GAME_DESIGN.md) (Luiz) **bloqueia os puzzles**
 - [ ] Montar os puzzles definitivos e remover os de teste (Diogo)
 - [x] Greybox com a planta da equipe nas três épocas: validado
-- [ ] Confirmar as medidas de [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md) antes de modelar (Felipe, Thiago)
-- [ ] Quarto com arte nas três épocas, seguindo as regras de [GAMEPLAY_SYSTEMS.md](GAMEPLAY_SYSTEMS.md) (Felipe, Thiago)
+- [x] Medidas de [LEVEL_LAYOUT.md](LEVEL_LAYOUT.md) aprovadas
+- [ ] Modelar e enviar as peças ao Diogo, na ordem de [ASSETS.md](ASSETS.md) (Felipe, Thiago)
+- [ ] Importar e montar a arte nas três épocas (Diogo)
 - [ ] Textos dos documentos e do desfecho (Luiz)
 - [ ] Teclado numérico, só se o cofre usar senha (Diogo)
 
