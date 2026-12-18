@@ -30,6 +30,8 @@ Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles def
 
 ## 3. Gerar a build
 
+Para comparar desempenho, acrescente `-ExecCmds="csvprofile frames=3000"` ao JamSmoke em 1280×720. Em `Saved/Profiling/CSV`, descarte os 300 primeiros quadros. Referência v0.4.0 em 18/12, RTX A2000, editor em -game, 7/7 e JamSmoke aprovados. Média de 97,66 FPS, mediana de FrameTime 9,75 ms e GPUTime 9,22 ms. Meta com o mesmo quarto e percurso de até 10,73 ms de mediana e pelo menos 60 FPS.
+
 ```powershell
 .\Tools\build.ps1 -Version 0.5.0
 ```
