@@ -1,0 +1,28 @@
+# Gerados pela Unreal
+/Binaries/
+/Build/
+/Builds/
+/DerivedDataCache/
+/Intermediate/
+/Saved/
+/Plugins/**/Binaries/
+/Plugins/**/Intermediate/
+
+# IDE
+/.vs/
+/.vscode/
+/.idea/
+*.sln
+*.slnx
+*.suo
+*.user
+.vsconfig
+
+# Python e sistema
+__pycache__/
+*.pyc
+Thumbs.db
+Desktop.ini
+
+# Configuracao local do Claude Code
+/.claude/settings.local.json
