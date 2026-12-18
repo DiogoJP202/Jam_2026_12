@@ -89,7 +89,7 @@ exec(compile(open(path, encoding="utf-8").read(), path, "exec"), ns)
 $git = (Get-ChildItem "$env:LOCALAPPDATA\GitHubDesktop\app-*\resources\app\git\cmd\git.exe" | Select-Object -Last 1).FullName; & $git status
 ```
 
-Repositório só local, branch `main`, sem remoto, com LFS para `.uasset` e `.umap`. Os arquivos ignorados estão em `.git/info/exclude`. Faça um commit local a cada etapa validada, com mensagem em português.
+Repositório na branch `main`, com o remoto `origin` em `https://github.com/DiogoJP202/Jam_2026_12.git`. As regras do Git LFS para `.uasset` e `.umap` ficam em `.gitattributes`. Em cada clone, instale o Git LFS e rode `git lfs install --local`. Os arquivos ignorados neste PC estão em `.git/info/exclude`. Faça um commit local a cada etapa validada, com mensagem em português. Faça push somente se o Diogo pedir.
 
 ## Falar com o editor aberto (opcional)
 
