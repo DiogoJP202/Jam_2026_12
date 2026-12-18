@@ -19,3 +19,4 @@ Decisões de game design pendentes ficam em [GAME_DESIGN.md](GAME_DESIGN.md).
 | 13 | Uma época altera outra por fatos, com o componente `Fact Visibility` | Qualquer ator reage sem código novo, e o progresso já é global | Lógica específica em cada puzzle |
 | 14 | O objeto pede a tela (`OpenScreen`) e o controller a abre | Porta e cofre não conhecem a UI, e a tela pode ser trocada | Cada objeto criar o próprio widget |
 | 15 | Conteúdo de teste criado por script Python | Repetível e revisável em texto | Montar à mão no editor |
+| 16 | Grade PSX no volume `PSX_Global` do mapa persistente, após tonemapping | HUD nítida e um único efeito para as épocas. Em `Materials/PSX/MI_JamPSX`, Rows 240, Levels 32 e Dither 0,65. O teste a 720p mediu 9,77 ms contra 9,79 ms em 360 linhas. Escolhemos 240 pelo pixel mais visível. Peso zero no material desliga a grade. | Reduzir resolução interna depende do upscaler. Deformar vértices pode abrir frestas. |
