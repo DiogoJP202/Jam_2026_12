@@ -1,0 +1,67 @@
+# Como adicionar conteúdo
+
+Nada aqui exige programar. Use como exemplo os objetos de teste em `Content/Jam`.
+
+## A ideia central: fatos
+
+O progresso é uma lista de **fatos**, que são Gameplay Tags: "a nota foi lida", "o painel foi resolvido". Um objeto pode **exigir** fatos e **conceder** fatos. É assim que tudo se conecta.
+
+| Prefixo | Significa |
+|---|---|
+| `Item.*` | Item já coletado |
+| `Doc.*` | Documento já lido |
+| `Puzzle.*` | Puzzle resolvido |
+| `Period.Cyberpunk`, `Period.Devastation`, `Period.Recovery` | Época desbloqueada |
+| `Game.SafeOpened`, `Game.Completed` | Cofre aberto, jogo concluído |
+
+**Criar um fato:** Project Settings > Project > Gameplay Tags > Manage Gameplay Tags. Ex.: `Puzzle.Banheiro.Espelho`.
+
+## Item
+
+1. Crie a tag `Item.Nome`.
+2. Duplique `Data/Items/DA_Item_TesteFusivel`. Preencha tag, nome, descrição e, se houver, ícone e mesh.
+3. Abra o sublevel da época e arraste um **Item Pickup** (Place Actors > All Classes). Em `Item`, escolha o Data Asset.
+
+## Documento
+
+1. Crie a tag `Doc.Nome`.
+2. Duplique `Data/Documents/DA_Doc_TesteNota`. `Sort Order` define a posição no diário.
+3. Arraste um **Document Pickup** e escolha o `Document`. Ele continua no lugar para releitura; ligue `Hide When Solved` para sumir.
+
+## Puzzle
+
+Arraste um **Puzzle Interactable** e configure:
+
+| Campo | Para quê |
+|---|---|
+| `Prompt` | Texto da mira, ex.: "Examinar painel" |
+| `Condition > Required Facts` | Pistas, puzzles ou itens necessários antes |
+| `Condition > Blocked Facts` | Fatos que impedem a interação |
+| `Required Item` | Item que precisa estar **selecionado** |
+| `Consume Item` | Se o item some ao ser usado |
+| `Solved Fact` | Tag única deste puzzle. **Sempre preencha** |
+| `Granted Facts` | O que mais ele libera, ex.: `Period.Recovery` |
+| `Success Message`, `Fail Message` | Textos para o jogador |
+
+Resolvido uma vez, ele sai da mira e não pode ser repetido. Para som, luz ou animação, crie um Blueprint filho e use os eventos **On Solved** e **On Failed**. Em `On Solved`, `Restored` verdadeiro significa que já estava resolvido quando o jogador voltou à época: mostre o resultado sem tocar o som de novo.
+
+## Porta temporal
+
+Arraste um **Time Door** e escolha `Target Period`. Se a época estiver bloqueada, aparece a `Fail Message`.
+
+## Cofre
+
+**Safe Interactable**: igual a um puzzle, com tampa. `Open Rotation` é a rotação da tampa aberta, em torno do componente `Hinge`. `Completes Game` mostra a tela final.
+
+## Regras para a arte
+
+- Cada época é um sublevel: `L_Cyberpunk`, `L_Devastation`, `L_Recovery`. A luz da época fica no próprio sublevel.
+- O mapa persistente guarda só o ponto de início e um piso invisível de segurança.
+- Paredes, portas e móveis grandes na **mesma posição** nas três épocas: o jogador não sai do lugar ao viajar.
+- **1,5 m livre** diante das portas em todas as épocas, sem escombros, para ninguém aparecer preso.
+- Escala: 1 unidade = 1 cm. O quarto de teste tem 8 x 6 x 3 m.
+- Meshes precisam de colisão para bloquear o jogador e a mira.
+
+## Trocar o visual da interface
+
+Crie um Widget Blueprint com a classe pai `JamHUDWidget`, use os mesmos nomes de widget (`PromptText`, `MessageText`, `ItemText`, `ItemIcon`, `Panel`, `PanelTitle`, `PanelBody`, `PanelHint`, `Crosshair`) e escolha-o em `BP_JamPlayerController > HUD Class`. Os que faltarem são ignorados.

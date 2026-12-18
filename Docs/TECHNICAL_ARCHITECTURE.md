@@ -1,0 +1,48 @@
+# Arquitetura
+
+Lógica em C++ (`Source/Jam_Hubbers`), conteúdo em Data Assets e Blueprints (`Content/Jam`). O template First Person continua intacto e fornece câmera e movimento. As justificativas estão em [DECISIONS.md](DECISIONS.md).
+
+## Dependências
+
+```
+UI (JamHUDWidget) ──> JamPlayerController ──> InteractionComponent ──> interface JamInteractable
+        │                      │                                              ▲
+        │                      │                     PuzzleInteractable e filhos (objetos do mapa)
+        ▼                      ▼                                              │
+   Inventory      Journal      Timeline   <───────────────────────────────────┘
+        └────────────┴────────────┴──> Progress (fonte de verdade)
+```
+
+Os subsistemas não conhecem a UI nem os objetos do mapa: eles emitem eventos.
+
+## Responsabilidades
+
+| Classe | Faz | Eventos |
+|---|---|---|
+| `ProgressSubsystem` | Guarda os fatos, avalia condições, reinicia a partida | `OnFactAdded`, `OnRunReset` |
+| `InventorySubsystem` | Itens, seleção, itens usados | `OnInventoryChanged` |
+| `JournalSubsystem` | Documentos encontrados, pedido de leitura | `OnDocumentOpened` |
+| `TimelineSubsystem` | Época atual, desbloqueio, fade, troca de sublevel | `OnTransitionStarted`, `OnPeriodChanged`, `OnTransitionFinished` |
+| `InteractionComponent` | Line trace por timer, foco e execução | `OnFocusChanged`, `OnFeedback` |
+| `PuzzleInteractable` | Condição, item, fatos, estado resolvido | `OnSolved`, `OnFailed` (Blueprint) |
+| `ItemPickup`, `DocumentPickup`, `TimeDoor`, `SafeInteractable` | Especializam só a ação (`JamObjects`) | os do pai |
+| `JamPlayerController` | Input, tela atual, bloqueio de controle, HUD | `OnScreenChanged` |
+| `JamHUDWidget` | Apresentação provisória | nenhum |
+| `JamSettings` | Épocas, sublevels e tempos (`DefaultGame.ini`) | nenhum |
+
+## Fluxos
+
+**Interação:** E, `TryInteract`, `Interact` no objeto, verifica item e condição, executa a ação da subclasse, grava os fatos, devolve a mensagem para a UI.
+
+**Viagem:** `TimeDoor` pede ao `TimelineSubsystem`, que recusa se a época estiver bloqueada ou se já houver viagem. Escurece, troca a visibilidade dos sublevels, espera ficarem visíveis, segura `HoldSeconds`, clareia. O controle fica bloqueado durante todo o processo.
+
+**Estado entre épocas:** os sublevels ficam sempre carregados, mas o `BeginPlay` dos atores **roda de novo** cada vez que a época volta a ser visível. Por isso, cada objeto consulta o `ProgressSubsystem` no `BeginPlay`. Um Blueprint novo que guarde estado deve fazer o mesmo.
+
+**Reinício:** `RestartRun` limpa o progresso (inventário e diário escutam `OnRunReset`) e recarrega o mapa.
+
+## Cuidados
+
+- Época nova ou sublevel renomeado: atualize `JamSettings`, a janela Levels do mapa persistente e `MapsToCook` em `DefaultGame.ini`.
+- Mudança em `.h` exige fechar o editor e compilar. Mudança só em `.cpp` pode usar Live Coding (Ctrl+Alt+F11).
+- Não religue `r.Shadow.Virtual.Enable`: travou a GPU neste PC (ver DECISIONS).
+- Não há save em disco: fechar o jogo perde a partida.

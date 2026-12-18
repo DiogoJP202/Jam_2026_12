@@ -1,0 +1,55 @@
+# Testes, build e entrega
+
+Os comandos rodam no PowerShell, na pasta do projeto, com o **Unreal Editor fechado**.
+
+## 1. Regras dos sistemas (cerca de 15 s)
+
+Cobre inventário, progresso, documentos, puzzle e bloqueio de épocas. Os testes estão em `Source/Jam_Hubbers/Testing/JamTests.cpp`. Com o editor aberto: Tools > Session Frontend > Automation, filtro `Jam`.
+
+```powershell
+& "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\Jam_Hubbers.uproject" /Engine/Maps/Entry -ExecCmds="Automation RunTests Jam.;Quit" -unattended -nullrhi -abslog="$PWD\Saved\Logs\JamTests.log"
+```
+
+```powershell
+Select-String Saved\Logs\JamTests.log -Pattern "Test Completed"
+```
+
+## 2. Vertical slice automática (cerca de 30 s)
+
+O jogo se joga sozinho: confere Tab, Ctrl e W, mira em cada objeto, aperta E, viaja, abre o cofre e reinicia. Passa se o log tiver `JAMSMOKE RESULT: PASS`. As imagens ficam em `Saved/JamSmoke`. Não mexa no teclado durante o teste.
+
+```powershell
+& "C:\Program Files\Epic Games\UE_5.7\Engine\Binaries\Win64\UnrealEditor-Cmd.exe" "$PWD\Jam_Hubbers.uproject" -game -JamSmoke -windowed -ResX=1280 -ResY=720 -abslog="$PWD\Saved\Logs\JamSmoke.log"
+```
+
+Ele procura as Actor Tags `Slice.*` do conteúdo de teste. Quando os puzzles definitivos entrarem, atualize a lista `Steps` em `JamSmokeTest.cpp`.
+
+## 3. Gerar a build
+
+```powershell
+.\Tools\build.ps1 -Version 0.1.0
+```
+
+- Sai em `Builds\JamHubbers_v<versão>_<data>_dev`, com um `.zip` ao lado.
+- A final usa `-Shipping`: sem log, sem console e sem `-JamSmoke`. Teste antes a versão Development do mesmo conteúdo.
+- Versões: `0.x` para playtest, `1.0.0` para a entrega.
+- Se falhar, abra o `.log` ao lado da pasta e procure por `Error:`.
+
+## 4. Roteiro manual, fora do editor
+
+- [ ] Abre com dois cliques, sem erro, de preferência em **outro PC**.
+- [ ] Andar, olhar, agachar e colidir parecem corretos. Não dá para sair do quarto.
+- [ ] Cofre, painel e porta bloqueados mostram a mensagem de falha.
+- [ ] Nota, porta, fusível, porta, painel, cofre, tela final.
+- [ ] Scroll troca entre dois ou mais itens e entre documentos no diário.
+- [ ] Viajar rápido e apertar E várias vezes na porta não trava.
+- [ ] Jogar de novo começa do zero.
+- [ ] Alguém que nunca viu o jogo termina sem ajuda. Anote o tempo e onde travou.
+
+## 5. Entregar para a equipe
+
+1. Registre a versão no [CHANGELOG.md](CHANGELOG.md).
+2. Suba o `.zip` na pasta de builds do Google Drive. É manual: nada é publicado automaticamente.
+3. Avise a equipe com a versão e o que testar.
+
+**Entrega final:** conteúdo congelado às 13h30, build Shipping testada até 14h30, envio antes das 15h. Guarde a última build boa até o fim.

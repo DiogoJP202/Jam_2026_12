@@ -1,0 +1,17 @@
+# Decisões técnicas
+
+Decisões de game design pendentes ficam em [GAME_DESIGN.md](GAME_DESIGN.md).
+
+| # | Decisão | Por quê | Alternativas descartadas |
+|---|---|---|---|
+| 1 | Lógica em C++, conteúdo em Blueprint e Data Assets | Compila e testa por linha de comando, sem montar grafos à mão | Só Blueprint: cada sistema viraria trabalho manual no editor |
+| 2 | Level Streaming com três sublevels sempre carregados | Um arquivo por época, sem tela de carregamento, jogador e progresso não saem do lugar | Troca de mapas: carregamento e estado a reconstruir. Data Layers: exige World Partition. Tudo em um mapa: arte misturada |
+| 3 | Progresso como Gameplay Tags | Lista no editor, sem erro de digitação, sem motor de quests | Enum ou strings soltas |
+| 4 | Objetos leem o estado no `BeginPlay` | O streaming reexecuta `BeginPlay`; guardar no ator seria frágil | Estado só no ator |
+| 5 | Template intacto, com classes filhas em `Content/Jam` | Dá para voltar ao original a qualquer momento | Editar os Blueprints do template |
+| 6 | HUD montado em C++, substituível por Widget Blueprint | Funciona já; o visual definitivo ainda está em aberto | Esperar a UI final |
+| 7 | **Virtual Shadow Maps desligadas** | Com elas, a GPU travou no início do jogo em 2 de 2 execuções (page fault em `VirtualShadowMapProjection`, RTX A2000, driver 596.71). Desligadas, não travou mais | Trocar o driver: PC da escola, e o problema poderia voltar no PC da banca |
+| 8 | Ray Tracing desligado | Desnecessário para o visual PSX; mudar depois recompilaria os shaders | Manter ligado |
+| 9 | Lumen mantido por enquanto | Boa luz sem bake. Reavaliar se a build ficar lenta em PC mais fraco | Desligar sem medir |
+| 10 | Diversion como versionamento da equipe | Escolha do Diogo | Git |
+| 11 | Pulo desligado | O jogo é de exploração em um quarto; evita sair do cenário | Manter; é só uma opção |
